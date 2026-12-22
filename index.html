@@ -44,6 +44,7 @@
     .stat-box { flex: 1; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; text-align: center; }
     .stat-box b { display: block; font-size: 18px; color: #1e3a8a; }
     .stat-box span { font-size: 12px; color: #64748b; }
+    .status-pill { font-size: 11px; padding: 3px 8px; border-radius: 99px; background: #dcfce7; color: #166534; font-weight: 600; display: inline-block; margin-bottom: 10px; }
   </style>
 </head>
 <body>
@@ -54,6 +55,7 @@
     <div class="logo">α</div>
     <h2 class="center" style="font-size:22px;margin-bottom:4px;">Alpha Coaching Center</h2>
     <p class="center subtitle">UP Board &amp; CBSE Board • Classes 1–12</p>
+    <div class="center"><span id="cloudStatus" class="status-pill">Connecting to Cloud...</span></div>
 
     <div class="tabs">
       <button class="tab active" onclick="switchRole('admin', this)">Admin</button>
@@ -65,14 +67,14 @@
       <input type="email" id="adminEmail" placeholder="Admin Email" value="drvipin2025@gmail.com" />
       <input type="password" id="adminPass" placeholder="Password" />
       <button class="btn" onclick="loginAdmin()">Admin Sign In</button>
-      <p class="hint">First-time password: <b>admin123</b> (Login ke baad badal sakte hain)</p>
+      <p class="hint">Default password: <b>admin123</b> (Login ke baad badal sakte hain)</p>
     </div>
 
     <div id="teacherLogin" class="hidden">
       <input type="text" id="teacherId" placeholder="Teacher Username" />
       <input type="password" id="teacherPass" placeholder="Password" />
       <button class="btn" onclick="loginTeacher()">Teacher Sign In</button>
-      <p class="hint">First-time: <b>teacher</b> / <b>1234</b></p>
+      <p class="hint">Default: <b>teacher</b> / <b>1234</b></p>
     </div>
 
     <div id="studentLogin" class="hidden">
@@ -92,7 +94,7 @@
       <button class="btn-sm btn-red" onclick="logout()">Logout</button>
     </div>
 
-    <!-- Add Student (Visible to Admin only) -->
+    <!-- Add Student (Admin only) -->
     <div id="addStudentCard" class="card">
       <div class="section-title">Add New Student</div>
       <input type="text" id="sName" placeholder="Student Name" />
@@ -103,9 +105,9 @@
       <button class="btn" onclick="addStudent()">Save Student</button>
     </div>
 
-    <!-- Password Settings (Visible to Admin only) -->
+    <!-- Password Settings (Admin only) -->
     <div id="settingsCard" class="card">
-      <div class="section-title">Change Passwords</div>
+      <div class="section-title">Change Passwords (Live Cloud)</div>
       <label style="font-size:13px;color:#475569;display:block;margin-bottom:4px;">Naya Admin Password:</label>
       <input type="password" id="newAdminPass" placeholder="Naya Admin password daalein" />
       <button class="btn btn-green" style="margin-bottom:14px;" onclick="updateAdminPass()">Save Admin Password</button>
@@ -160,14 +162,31 @@
 
 </div>
 
+<!-- Firebase SDKs (Compat v10 for clean single-file HTML) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
 <script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyD885gQj_FL5xwy9XnleW5rsL8urLFfYls",
+    authDomain: "alpha-coaching-center-eb955.firebaseapp.com",
+    projectId: "alpha-coaching-center-eb955",
+    storageBucket: "alpha-coaching-center-eb955.firebasestorage.app",
+    messagingSenderId: "86206702075",
+    appId: "1:86206702075:web:897e5b5b9f5fdef5e4eb5e",
+    measurementId: "G-4W50HNCS40"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+
   const TEACHERS = [
     { name: "Vipin Kumar", qual: "B.Sc., B.Ed.", subjects: "Science, Mathematics & English (Classes 1–12)" },
     { name: "Kamaldeep Rai", qual: "B.Sc., M.Sc., B.Ed., CTET, UPTET", subjects: "English (Classes 9–12)" },
     { name: "Sharad Kumar", qual: "B.Sc., B.T.C.", subjects: "Mathematics & Science" }
   ];
 
-  // Saved credentials (with default fallback)
+  // Local state synced with Firebase Firestore
   let adminPassword = localStorage.getItem('alpha_admin_pass') || 'admin123';
   let teacherUser = localStorage.getItem('alpha_teacher_user') || 'teacher';
   let teacherPassword = localStorage.getItem('alpha_teacher_pass') || '1234';
@@ -175,26 +194,61 @@
   let students = JSON.parse(localStorage.getItem('alpha_students') || '[]');
   let attendance = JSON.parse(localStorage.getItem('alpha_attendance') || '{}');
   let currentRole = 'admin';
+  let activeStudentMobile = null;
 
   const today = new Date().toISOString().split('T')[0];
   document.getElementById('attDate').value = today;
 
-  if (students.length === 0) {
-    students.push({
-      id: Date.now(),
-      name: "Ansh",
-      mobile: "7052001207",
-      classBatch: "5th UP",
-      father: "Demo Father",
-      fee: "100"
-    });
-    saveData();
-  }
+  // Live Firestore Listeners
+  const statusEl = document.getElementById('cloudStatus');
 
-  function saveData() {
+  db.collection('config').doc('auth').onSnapshot(doc => {
+    if (doc.exists) {
+      const data = doc.data();
+      if (data.adminPassword) adminPassword = data.adminPassword;
+      if (data.teacherUser) teacherUser = data.teacherUser;
+      if (data.teacherPassword) teacherPassword = data.teacherPassword;
+      localStorage.setItem('alpha_admin_pass', adminPassword);
+      localStorage.setItem('alpha_teacher_user', teacherUser);
+      localStorage.setItem('alpha_teacher_pass', teacherPassword);
+    }
+    statusEl.innerText = '● Cloud Connected';
+    statusEl.style.background = '#dcfce7';
+    statusEl.style.color = '#166534';
+  }, err => {
+    console.warn('Config sync error:', err);
+    statusEl.innerText = '● Offline / Local Mode';
+    statusEl.style.background = '#fef3c7';
+    statusEl.style.color = '#92400e';
+  });
+
+  db.collection('students').onSnapshot(snapshot => {
+    const list = [];
+    snapshot.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
+    students = list;
     localStorage.setItem('alpha_students', JSON.stringify(students));
+    if (!document.getElementById('staffView').classList.contains('hidden')) {
+      renderStudents();
+    }
+    if (activeStudentMobile && !document.getElementById('studentView').classList.contains('hidden')) {
+      const st = students.find(s => s.mobile === activeStudentMobile);
+      if (st) renderStudentPortal(st);
+    }
+  });
+
+  db.collection('attendance').onSnapshot(snapshot => {
+    const map = {};
+    snapshot.forEach(doc => { map[doc.id] = doc.data(); });
+    attendance = map;
     localStorage.setItem('alpha_attendance', JSON.stringify(attendance));
-  }
+    if (!document.getElementById('staffView').classList.contains('hidden')) {
+      renderStudents();
+    }
+    if (activeStudentMobile && !document.getElementById('studentView').classList.contains('hidden')) {
+      const st = students.find(s => s.mobile === activeStudentMobile);
+      if (st) renderStudentPortal(st);
+    }
+  });
 
   function switchRole(role, btn) {
     currentRole = role;
@@ -237,7 +291,7 @@
     renderStudents();
   }
 
-  function updateAdminPass() {
+  async function updateAdminPass() {
     const np = document.getElementById('newAdminPass').value.trim();
     if (np.length < 4) {
       alert('Password kam se kam 4 characters ka rakhein.');
@@ -245,11 +299,16 @@
     }
     adminPassword = np;
     localStorage.setItem('alpha_admin_pass', np);
+    try {
+      await db.collection('config').doc('auth').set({ adminPassword: np }, { merge: true });
+      alert('Admin Password Cloud par update ho gaya!');
+    } catch (e) {
+      alert('Password local save hua, par Cloud sync fail hua: ' + e.message);
+    }
     document.getElementById('newAdminPass').value = '';
-    alert('Admin Password safaltapoorvak update ho gaya!');
   }
 
-  function updateTeacherCreds() {
+  async function updateTeacherCreds() {
     const nu = document.getElementById('newTeacherUser').value.trim();
     const np = document.getElementById('newTeacherPass').value.trim();
     if (!nu || np.length < 4) {
@@ -260,8 +319,13 @@
     teacherPassword = np;
     localStorage.setItem('alpha_teacher_user', nu);
     localStorage.setItem('alpha_teacher_pass', np);
+    try {
+      await db.collection('config').doc('auth').set({ teacherUser: nu, teacherPassword: np }, { merge: true });
+      alert(`Teacher login Cloud par update ho gaya!\nUsername: ${nu}`);
+    } catch (e) {
+      alert('Local save hua, par Cloud sync fail hua: ' + e.message);
+    }
     document.getElementById('newTeacherPass').value = '';
-    alert(`Teacher login update ho gaya!\nUsername: ${nu}`);
   }
 
   function loginStudent() {
@@ -271,6 +335,7 @@
       alert('Yeh mobile number register nahi hai. Kripya coaching mein sampark karein.');
       return;
     }
+    activeStudentMobile = mobile;
     document.getElementById('loginView').classList.add('hidden');
     document.getElementById('staffView').classList.add('hidden');
     document.getElementById('studentView').classList.remove('hidden');
@@ -278,6 +343,7 @@
   }
 
   function logout() {
+    activeStudentMobile = null;
     document.getElementById('staffView').classList.add('hidden');
     document.getElementById('studentView').classList.add('hidden');
     document.getElementById('loginView').classList.remove('hidden');
@@ -285,7 +351,7 @@
     document.getElementById('teacherPass').value = '';
   }
 
-  function addStudent() {
+  async function addStudent() {
     const name = document.getElementById('sName').value.trim();
     const mobile = document.getElementById('sMobile').value.trim();
     const classBatch = document.getElementById('sClass').value.trim();
@@ -301,30 +367,37 @@
       return;
     }
 
-    students.push({ id: Date.now(), name, mobile, classBatch, father, fee });
-    saveData();
-    document.getElementById('sName').value = '';
-    document.getElementById('sMobile').value = '';
-    document.getElementById('sClass').value = '';
-    document.getElementById('sFather').value = '';
-    document.getElementById('sFee').value = '';
-    renderStudents();
-  }
-
-  function deleteStudent(id) {
-    if (confirm('Kya aap is student ko delete karna chahte hain?')) {
-      students = students.filter(s => s.id !== id);
-      saveData();
-      renderStudents();
+    try {
+      await db.collection('students').doc(mobile).set({
+        name, mobile, classBatch, father, fee, createdAt: Date.now()
+      });
+      document.getElementById('sName').value = '';
+      document.getElementById('sMobile').value = '';
+      document.getElementById('sClass').value = '';
+      document.getElementById('sFather').value = '';
+      document.getElementById('sFee').value = '';
+    } catch (e) {
+      alert('Student save karne mein error: ' + e.message);
     }
   }
 
-  function markAttendance(mobile, status) {
+  async function deleteStudent(mobile) {
+    if (confirm('Kya aap is student ko delete karna chahte hain?')) {
+      try {
+        await db.collection('students').doc(mobile).delete();
+      } catch (e) {
+        alert('Delete error: ' + e.message);
+      }
+    }
+  }
+
+  async function markAttendance(mobile, status) {
     const date = document.getElementById('attDate').value;
-    if (!attendance[date]) attendance[date] = {};
-    attendance[date][mobile] = status;
-    saveData();
-    renderStudents();
+    try {
+      await db.collection('attendance').doc(date).set({ [mobile]: status }, { merge: true });
+    } catch (e) {
+      alert('Attendance save error: ' + e.message);
+    }
   }
 
   function renderStudents() {
@@ -334,7 +407,7 @@
     document.getElementById('studentCount').innerText = students.length;
 
     if (students.length === 0) {
-      list.innerHTML = '<p class="meta">Abhi koi student added nahi hai.</p>';
+      list.innerHTML = '<p class="meta">Abhi koi student added nahi hai. Upar se naya student add karein.</p>';
       return;
     }
 
@@ -356,7 +429,7 @@
                 Mobile: ${s.mobile} • Fee: ₹${s.fee || '0'}
               </div>
             </div>
-            ${currentRole === 'admin' ? `<button class="btn-sm btn-outline" onclick="deleteStudent(${s.id})">Delete</button>` : ''}
+            ${currentRole === 'admin' ? `<button class="btn-sm btn-outline" onclick="deleteStudent('${s.mobile}')">Delete</button>` : ''}
           </div>
           <div class="att-btns">
             <button class="btn-sm ${status === 'P' ? 'btn-green' : 'btn-gray'}" style="flex:1;" onclick="markAttendance('${s.mobile}', 'P')">Present</button>
