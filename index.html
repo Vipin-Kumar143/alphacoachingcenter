@@ -73,14 +73,15 @@
     .batch-fill { height: 100%; background: #2563eb; border-radius: 99px; }
 
     /* FACULTY ITEMS */
-    .faculty-item { display: flex; align-items: center; gap: 12px; padding: 11px; border: 1px solid #f1f5f9; background: #f8fafc; border-radius: 10px; margin-bottom: 9px; }
+    .faculty-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 12px; border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 10px; margin-bottom: 9px; flex-wrap: wrap; }
+    .faculty-left { display: flex; align-items: flex-start; gap: 12px; }
     .avatar { width: 36px; height: 36px; border-radius: 99px; background: #dbeafe; color: #1d4ed8; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .faculty-item h4 { font-size: 13.5px; color: #0f172a; }
-    .faculty-item p { font-size: 12px; color: #64748b; }
+    .faculty-item p { font-size: 12px; color: #64748b; margin-top: 2px; }
 
     /* LIST ITEMS */
     .item-box { border: 1px solid #e2e8f0; border-radius: 11px; padding: 13px; margin-bottom: 10px; background: #fff; }
-    .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
     .meta { font-size: 12.5px; color: #475569; margin-top: 4px; line-height: 1.5; }
     .badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; }
     .badge-green { background: #dcfce7; color: #166534; }
@@ -211,7 +212,7 @@
         <div class="kpi-card">
           <div>
             <div class="kpi-label">Total Teachers</div>
-            <div class="kpi-val">3</div>
+            <div class="kpi-val" id="kpiTotalTeachers">3</div>
             <div class="kpi-sub" style="color:#2563eb;">Faculty Active</div>
           </div>
           <div class="kpi-icon" style="background:#e0e7ff;color:#4f46e5;">👨‍🏫</div>
@@ -265,7 +266,10 @@
     <!-- TEACHERS -->
     <section id="tab_teachers" class="hidden">
       <div class="card">
-        <div class="card-head"><h3>Faculty &amp; Teachers</h3></div>
+        <div class="card-head">
+          <h3>Faculty &amp; Teachers (<span id="tchCount">3</span>)</h3>
+          <button class="btn-sm btn-blue" id="addTchBtn" onclick="openTeacherModal(null)">+ Add Teacher</button>
+        </div>
         <div id="teachersTabList"></div>
       </div>
     </section>
@@ -332,7 +336,7 @@
     <input type="text" id="sFather" placeholder="Father's Name" />
     <input type="text" id="sAddress" placeholder="Address / Village (पता)" />
     <input type="number" id="sFee" placeholder="Monthly Fee (₹)" />
-    <label style="font-size:12px;color:#475569;display:block;margin-bottom:3px;">Joining / Admission Date (कब से आए):</label>
+    <label style="font-size:12px;color:#475569;display:block;margin-bottom:3px;">Joining / Admission Date:</label>
     <input type="date" id="sJoinDate" />
     <button class="btn" onclick="addStudent()">Save Student</button>
   </div>
@@ -361,6 +365,22 @@
     <label style="font-size:12px;color:#475569;display:block;margin-bottom:3px;">Joining / Admission Date:</label>
     <input type="date" id="eJoinDate" />
     <button class="btn btn-green" onclick="saveEditStudent()">Update Details</button>
+  </div>
+</div>
+
+<!-- ADD / EDIT TEACHER MODAL -->
+<div id="teacherModal" class="modal-bg hidden">
+  <div class="modal">
+    <div class="card-head">
+      <h3 id="tchModalTitle">Add / Edit Teacher</h3>
+      <button class="link-sm" style="color:#64748b;" onclick="closeTeacherModal()">Close ✕</button>
+    </div>
+    <input type="text" id="tName" placeholder="Teacher Name" />
+    <input type="text" id="tDesc" placeholder="Subjects / Batch (e.g. Science & Math 1-12)" />
+    <input type="text" id="tQual" placeholder="Qualification (e.g. B.Sc., B.Ed.)" />
+    <input type="tel" id="tMobile" placeholder="Mobile Number (optional)" maxlength="10" />
+    <input type="number" id="tSalary" placeholder="Monthly Salary ₹ (optional)" />
+    <button class="btn btn-green" onclick="saveTeacher()">Save Teacher</button>
   </div>
 </div>
 
@@ -419,10 +439,10 @@
   const db = firebase.firestore();
 
   const BATCHES = ["Class 1-5", "Class 6-8", "Class 9", "Class 10", "Class 11", "Class 12", "Special English 9-12"];
-  const TEACHERS = [
-    { initial: "K", name: "Kamaldeep Ray", desc: "Special English Batch (Class 9-12)", qual: "B.Sc., M.Sc., B.Ed., CTET, UPTET" },
-    { initial: "S", name: "Sharad Kumar", desc: "All Subjects (Class 1-8)", qual: "B.Sc., B.T.C." },
-    { initial: "V", name: "Vipin Kumar", desc: "Science & Math (Class 1-12)", qual: "B.Sc., B.Ed." }
+  const DEFAULT_TEACHERS = [
+    { id: "tch-kamaldeep", name: "Kamaldeep Ray", desc: "Special English Batch (Class 9-12)", qual: "B.Sc., M.Sc., B.Ed., CTET, UPTET", mobile: "", salary: "" },
+    { id: "tch-sharad", name: "Sharad Kumar", desc: "All Subjects (Class 1-8)", qual: "B.Sc., B.T.C.", mobile: "", salary: "" },
+    { id: "tch-vipin", name: "Vipin Kumar", desc: "Science & Math (Class 1-12)", qual: "B.Sc., B.Ed.", mobile: "", salary: "" }
   ];
   const MONTHS_OPTIONS = [
     "April 2026","May 2026","June 2026","July 2026","August 2026","September 2026",
@@ -433,29 +453,17 @@
   let teacherUser = localStorage.getItem('alpha_teacher_user') || 'teacher';
   let teacherPassword = localStorage.getItem('alpha_teacher_pass') || '1234';
   let students = JSON.parse(localStorage.getItem('alpha_students') || '[]');
+  let teachers = [...DEFAULT_TEACHERS];
   let attendance = JSON.parse(localStorage.getItem('alpha_attendance') || '{}');
   let currentRole = 'admin';
   let activeStudentMobile = null;
   let editMobile = null;
+  let editTeacherId = null;
 
   const today = new Date().toISOString().split('T')[0];
   document.getElementById('attDate').value = today;
   document.getElementById('sJoinDate').value = today;
   document.getElementById('liveDateText').innerText = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-
-  const facultyHtml = TEACHERS.map(t => `
-    <div class="faculty-item">
-      <div class="avatar">${t.initial}</div>
-      <div>
-        <h4>${t.name}</h4>
-        <p>${t.desc}</p>
-        <p style="font-size:11px;color:#2563eb;">${t.qual}</p>
-      </div>
-    </div>
-  `).join('');
-  document.getElementById('dashFacultyList').innerHTML = facultyHtml;
-  document.getElementById('teachersTabList').innerHTML = facultyHtml;
-  document.getElementById('stFacultyList').innerHTML = facultyHtml;
 
   function fmtDate(dStr) {
     if (!dStr) return '-';
@@ -497,6 +505,13 @@
     refreshAll();
   });
 
+  db.collection('teachers').onSnapshot(snap => {
+    const list = [];
+    snap.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
+    teachers = list.length > 0 ? list : [...DEFAULT_TEACHERS];
+    refreshAll();
+  });
+
   db.collection('attendance').onSnapshot(snap => {
     const map = {};
     snap.forEach(doc => { map[doc.id] = doc.data(); });
@@ -506,6 +521,7 @@
   });
 
   function refreshAll() {
+    renderTeachers();
     if (!document.getElementById('staffView').classList.contains('hidden')) {
       renderDashboard();
       renderStudents();
@@ -550,6 +566,7 @@
     document.getElementById('navSettingsBtn').classList.toggle('hidden', role !== 'admin');
     document.getElementById('topAddBtn').classList.toggle('hidden', role !== 'admin');
     document.getElementById('listAddBtn').classList.toggle('hidden', role !== 'admin');
+    document.getElementById('addTchBtn').classList.toggle('hidden', role !== 'admin');
     document.getElementById('newTeacherUser').value = teacherUser;
     refreshAll();
   }
@@ -595,6 +612,91 @@
     if (btn) switchNav(tab, btn);
   }
 
+  // TEACHER CRUD
+  function openTeacherModal(id) {
+    editTeacherId = id;
+    if (id) {
+      const t = teachers.find(x => x.id === id);
+      if (!t) return;
+      document.getElementById('tchModalTitle').innerText = 'Edit Teacher Details';
+      document.getElementById('tName').value = t.name || '';
+      document.getElementById('tDesc').value = t.desc || t.subject || '';
+      document.getElementById('tQual').value = t.qual || t.qualification || '';
+      document.getElementById('tMobile').value = t.mobile || '';
+      document.getElementById('tSalary').value = t.salary || '';
+    } else {
+      document.getElementById('tchModalTitle').innerText = 'Add New Teacher';
+      document.getElementById('tName').value = '';
+      document.getElementById('tDesc').value = '';
+      document.getElementById('tQual').value = '';
+      document.getElementById('tMobile').value = '';
+      document.getElementById('tSalary').value = '';
+    }
+    document.getElementById('teacherModal').classList.remove('hidden');
+  }
+  function closeTeacherModal() { document.getElementById('teacherModal').classList.add('hidden'); editTeacherId = null; }
+
+  async function saveTeacher() {
+    const name = document.getElementById('tName').value.trim();
+    const desc = document.getElementById('tDesc').value.trim();
+    const qual = document.getElementById('tQual').value.trim();
+    const mobile = document.getElementById('tMobile').value.trim();
+    const salary = document.getElementById('tSalary').value.trim();
+    if (!name) return alert('Teacher Name zaroor daalein.');
+    const docId = editTeacherId || ('tch-' + Date.now());
+    await db.collection('teachers').doc(docId).set({ id: docId, name, desc, qual, mobile, salary }, { merge: true });
+    closeTeacherModal();
+  }
+
+  async function deleteTeacher(id) {
+    if (confirm('Is teacher ko delete karein?')) {
+      await db.collection('teachers').doc(id).delete();
+    }
+  }
+
+  function renderTeachers() {
+    document.getElementById('kpiTotalTeachers').innerText = teachers.length;
+    document.getElementById('tchCount').innerText = teachers.length;
+    const simpleHtml = teachers.map(t => {
+      const init = (t.name || 'T').charAt(0).toUpperCase();
+      return `
+        <div class="faculty-item">
+          <div class="faculty-left">
+            <div class="avatar">${init}</div>
+            <div>
+              <h4>${t.name}</h4>
+              <p>${t.desc || t.subject || '-'}</p>
+              <p style="font-size:11px;color:#2563eb;">${t.qual || t.qualification || '-'}</p>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+    document.getElementById('dashFacultyList').innerHTML = simpleHtml;
+    document.getElementById('stFacultyList').innerHTML = simpleHtml;
+
+    document.getElementById('teachersTabList').innerHTML = teachers.map(t => {
+      const init = (t.name || 'T').charAt(0).toUpperCase();
+      return `
+        <div class="faculty-item">
+          <div class="faculty-left">
+            <div class="avatar">${init}</div>
+            <div>
+              <h4>${t.name}</h4>
+              <p>${t.desc || t.subject || '-'}</p>
+              <p style="font-size:11px;color:#2563eb;">${t.qual || t.qualification || '-'}</p>
+              ${t.mobile || t.salary ? `<p style="font-size:11px;color:#475569;">${t.mobile ? 'Mobile: ' + t.mobile : ''} ${t.salary ? '• Salary: ₹' + t.salary : ''}</p>` : ''}
+            </div>
+          </div>
+          ${currentRole === 'admin' ? `
+          <div class="row">
+            <button class="btn-sm btn-gray" onclick="openTeacherModal('${t.id}')">Edit</button>
+            <button class="btn-sm btn-outline-red" onclick="deleteTeacher('${t.id}')">Delete</button>
+          </div>` : ''}
+        </div>`;
+    }).join('');
+  }
+
+  // STUDENT CRUD
   function openAddModal() { document.getElementById('addModal').classList.remove('hidden'); }
   function closeAddModal() { document.getElementById('addModal').classList.add('hidden'); }
 
@@ -647,8 +749,8 @@
     closeAddModal();
   }
 
-  async function deleteStudent(mobile) {
-    if (confirm('Is student ko delete karein?')) await db.collection('students').doc(mobile).delete();
+  async function deleteStudent(id) {
+    if (confirm('Is student ko delete karein?')) await db.collection('students').doc(id).delete();
   }
 
   async function markAtt(mobile, status) {
@@ -664,7 +766,7 @@
     const s = students.find(x => x.mobile === mobile);
     const hist = [...getFeeHistory(s), { id: Date.now().toString(), month, amount, paidDate }];
     const totalPaid = hist.reduce((sum, h) => sum + (Number(h.amount) || 0), 0);
-    await db.collection('students').doc(mobile).set({ feeHistory: hist, paidFee: totalPaid, lastPaidDate: paidDate }, { merge: true });
+    await db.collection('students').doc(s.id || mobile).set({ feeHistory: hist, paidFee: totalPaid, lastPaidDate: paidDate }, { merge: true });
     document.getElementById('fAmt_' + mobile).value = '';
   }
 
@@ -673,7 +775,7 @@
     const s = students.find(x => x.mobile === mobile);
     const hist = getFeeHistory(s).filter(h => h.id !== entryId);
     const totalPaid = hist.reduce((sum, h) => sum + (Number(h.amount) || 0), 0);
-    await db.collection('students').doc(mobile).set({ feeHistory: hist, paidFee: totalPaid }, { merge: true });
+    await db.collection('students').doc(s.id || mobile).set({ feeHistory: hist, paidFee: totalPaid }, { merge: true });
   }
 
   async function updateAdminPass() {
@@ -746,7 +848,7 @@
           ${currentRole === 'admin' ? `
           <div class="row">
             <button class="btn-sm btn-gray" onclick="openEditModal('${s.mobile}')">Edit</button>
-            <button class="btn-sm btn-outline-red" onclick="deleteStudent('${s.mobile}')">Delete</button>
+            <button class="btn-sm btn-outline-red" onclick="deleteStudent('${s.id || s.mobile}')">Delete</button>
           </div>` : ''}
         </div>
       </div>`;
