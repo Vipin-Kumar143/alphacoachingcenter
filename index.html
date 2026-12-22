@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alpha Coaching Center • Secure Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .strict-hidden { display: none !important; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed top-4 right-4 z-50 px-4 py-3 rounded-xl text-white text-sm font-semibold shadow-lg"></div>
+
+  <!-- LOGIN SCREEN -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-950 via-indigo-950 to-blue-900 p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden">
+      <div class="p-8 pb-5 text-center bg-gradient-to-b from-blue-50 to-white border-b">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center text-3xl font-extrabold shadow-lg mb-3">α</div>
+        <h1 class="text-2xl font-extrabold text-slate-900">Alpha Coaching Center</h1>
+        <p class="text-xs text-slate-500 mt-1">UP Board & CBSE Board • Classes 1–12</p>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div id="auth-error" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium"></div>
+
+        <!-- Role Tabs -->
+        <div class="grid grid-cols-3 bg-slate-100 p-1 rounded-xl gap-1">
+          <button type="button" id="role-tab-admin" onclick="switchLoginRole('admin')" class="py-2 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm">Admin</button>
+          <button type="button" id="role-tab-teacher" onclick="switchLoginRole('teacher')" class="py-2 rounded-lg text-xs font-bold text-slate-500">Teacher</button>
+          <button type="button" id="role-tab-student" onclick="switchLoginRole('student')" class="py-2 rounded-lg text-xs font-bold text-slate-500">Student</button>
+        </div>
+
+        <!-- Admin Login -->
+        <div id="panel-admin" class="space-y-3">
+          <form onsubmit="handleAdminLogin(event)" class="space-y-3">
+            <input type="email" id="admin-email" required placeholder="drvipin2025@gmail.com" class="w-full px-4 py-2.5 rounded-xl border text-sm">
+            <input type="password" id="admin-password" required placeholder="Password" class="w-full px-4 py-2.5 rounded-xl border text-sm">
+            <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold">Admin Sign In</button>
+          </form>
+        </div>
+
+        <!-- Teacher Login -->
+        <div id="panel-teacher" class="hidden space-y-3">
+          <form onsubmit="handleTeacherLogin(event)" class="space-y-3">
+            <input type="tel" id="teacher-mobile" required maxlength="10" placeholder="10-digit Mobile Number" class="w-full px-4 py-2.5 rounded-xl border text-sm">
+            <input type="password" id="teacher-pin" required placeholder="4-digit PIN" class="w-full px-4 py-2.5 rounded-xl border text-sm">
+            <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">Teacher Sign In</button>
+          </form>
+        </div>
+
+        <!-- Student Login -->
+        <div id="panel-student" class="hidden space-y-3">
+          <form onsubmit="handleStudentLogin(event)" class="space-y-3">
+            <input type="tel" id="student-mobile" required maxlength="10" placeholder="10-digit Mobile Number" class="w-full px-4 py-2.5 rounded-xl border text-sm">
+            <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">View My Record</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN / TEACHER DASHBOARD -->
+  <div id="admin-app" class="strict-hidden max-w-5xl mx-auto p-4 sm:p-6 space-y-6">
+    <div class="bg-indigo-950 text-white p-5 rounded-2xl flex items-center justify-between shadow-lg">
+      <div>
+        <h2 class="text-xl font-bold">Alpha Coaching Center</h2>
+        <p id="user-role-label" class="text-xs text-blue-200"></p>
+      </div>
+      <button onclick="logout()" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-xs font-bold">Logout</button>
+    </div>
+
+    <!-- Add Student Form -->
+    <div id="add-student-card" class="bg-white p-5 rounded-2xl border shadow-sm space-y-4">
+      <h3 class="font-bold text-slate-800">Add New Student</h3>
+      <form onsubmit="addStudent(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <input type="text" id="stu-name" required placeholder="Student Name" class="px-3 py-2 border rounded-xl text-sm">
+        <input type="tel" id="stu-mobile" required maxlength="10" placeholder="10-digit Mobile" class="px-3 py-2 border rounded-xl text-sm">
+        <input type="text" id="stu-batch" required placeholder="Class / Batch (e.g. 10th UP)" class="px-3 py-2 border rounded-xl text-sm">
+        <input type="text" id="stu-father" placeholder="Father's Name" class="px-3 py-2 border rounded-xl text-sm">
+        <input type="number" id="stu-fee" placeholder="Monthly Fee (₹)" class="px-3 py-2 border rounded-xl text-sm">
+        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl py-2 text-sm">Save Student</button>
+      </form>
+    </div>
+
+    <!-- Student List -->
+    <div class="bg-white p-5 rounded-2xl border shadow-sm space-y-3">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-slate-800">Saved Students (<span id="stu-count">0</span>)</h3>
+        <button onclick="loadStudents()" class="text-xs text-blue-600 font-semibold"><i class="fa-solid fa-rotate"></i> Refresh</button>
+      </div>
+      <div id="students-list" class="divide-y text-sm"></div>
+    </div>
+  </div>
+
+  <!-- STUDENT READ-ONLY PORTAL -->
+  <div id="student-portal" class="strict-hidden max-w-2xl mx-auto p-4 sm:p-6 space-y-5">
+    <div class="bg-emerald-700 text-white p-5 rounded-2xl flex items-center justify-between shadow-lg">
+      <div>
+        <h2 class="text-lg font-bold">Student Portal</h2>
+        <p class="text-xs text-emerald-100">Alpha Coaching Center</p>
+      </div>
+      <button onclick="logout()" class="px-4 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-bold">Logout</button>
+    </div>
+    <div id="student-record-card" class="bg-white p-6 rounded-2xl border shadow-sm space-y-3"></div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, getDocs, deleteDoc, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD885gQj_FL5xwy9XnleW5rsL8urLFfYls",
+      authDomain: "alpha-coaching-center-eb955.firebaseapp.com",
+      projectId: "alpha-coaching-center-eb955",
+      storageBucket: "alpha-coaching-center-eb955.firebasestorage.app",
+      messagingSenderId: "86206702075",
+      appId: "1:86206702075:web:897e5b5b9f5fdef5e4eb5e",
+      measurementId: "G-4W50HNCS40"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // DIRECT TOP-LEVEL COLLECTIONS (Sabke liye accessible)
+    const studentsCol = collection(db, "students");
+    const teachersCol = collection(db, "teachers");
+
+    const cleanMobile = (m) => String(m || "").replace(/\D/g, "").slice(-10);
+
+    function showError(msg) {
+      const el = document.getElementById("auth-error");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
+    function showToast(msg, ok = true) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = `fixed top-4 right-4 z-50 px-4 py-3 rounded-xl text-white text-sm font-semibold shadow-lg ${ok ? "bg-emerald-600" : "bg-rose-600"}`;
+      setTimeout(() => el.classList.add("hidden"), 3000);
+    }
+
+    window.switchLoginRole = (role) => {
+      document.getElementById("auth-error").classList.add("hidden");
+      ["admin", "teacher", "student"].forEach(r => {
+        document.getElementById(`panel-${r}`).classList.toggle("hidden", r !== role);
+        const tab = document.getElementById(`role-tab-${r}`);
+        tab.className = r === role
+          ? "py-2 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm"
+          : "py-2 rounded-lg text-xs font-bold text-slate-500";
+      });
+    };
+
+    window.handleAdminLogin = async (e) => {
+      e.preventDefault();
+      try {
+        await signInWithEmailAndPassword(auth, document.getElementById("admin-email").value.trim(), document.getElementById("admin-password").value);
+        document.getElementById("login-screen").classList.add("strict-hidden");
+        document.getElementById("admin-app").classList.remove("strict-hidden");
+        document.getElementById("add-student-card").classList.remove("hidden");
+        document.getElementById("user-role-label").textContent = "Logged in as Admin (drvipin2025@gmail.com)";
+        loadStudents();
+      } catch (err) {
+        showError("Admin login failed: " + err.message);
+      }
+    };
+
+    window.handleTeacherLogin = async (e) => {
+      e.preventDefault();
+      const mob = cleanMobile(document.getElementById("teacher-mobile").value);
+      const pin = document.getElementById("teacher-pin").value.trim();
+      try {
+        const q = query(teachersCol, where("mobile", "==", mob), where("pin", "==", pin));
+        const snap = await getDocs(q);
+        if (snap.empty) return showError("Invalid teacher mobile number or PIN.");
+        document.getElementById("login-screen").classList.add("strict-hidden");
+        document.getElementById("admin-app").classList.remove("strict-hidden");
+        document.getElementById("add-student-card").classList.add("hidden");
+        document.getElementById("user-role-label").textContent = "Logged in as Teacher";
+        loadStudents();
+      } catch (err) {
+        showError("Error: " + err.message);
+      }
+    };
+
+    window.handleStudentLogin = async (e) => {
+      e.preventDefault();
+      const mob = cleanMobile(document.getElementById("student-mobile").value);
+      if (mob.length !== 10) return showError("Kripya sahi 10-digit mobile number daalein.");
+      try {
+        const q = query(studentsCol, where("mobile", "==", mob));
+        const snap = await getDocs(q);
+        if (snap.empty) return showError("Mobile number not found. Please contact Alpha Coaching Center Admin.");
+        const s = snap.docs[0].data();
+        document.getElementById("login-screen").classList.add("strict-hidden");
+        document.getElementById("student-portal").classList.remove("strict-hidden");
+        document.getElementById("student-record-card").innerHTML = `
+          <h3 class="text-xl font-extrabold text-slate-900">${s.name || "-"}</h3>
+          <div class="grid grid-cols-2 gap-3 pt-2 text-sm">
+            <div><span class="text-slate-500 text-xs block">Batch / Class</span><b>${s.batch || "-"}</b></div>
+            <div><span class="text-slate-500 text-xs block">Mobile</span><b>${s.mobile || "-"}</b></div>
+            <div><span class="text-slate-500 text-xs block">Father's Name</span><b>${s.fatherName || "-"}</b></div>
+            <div><span class="text-slate-500 text-xs block">Monthly Fee</span><b>₹${s.monthlyFee || 0}</b></div>
+          </div>`;
+      } catch (err) {
+        showError("Error: " + err.message);
+      }
+    };
+
+    window.addStudent = async (e) => {
+      e.preventDefault();
+      const mob = cleanMobile(document.getElementById("stu-mobile").value);
+      if (mob.length !== 10) return showToast("Sahi 10-digit mobile number daalein", false);
+      const id = "stu-" + Date.now();
+      const data = {
+        id,
+        name: document.getElementById("stu-name").value.trim(),
+        mobile: mob,
+        batch: document.getElementById("stu-batch").value.trim(),
+        fatherName: document.getElementById("stu-father").value.trim(),
+        monthlyFee: Number(document.getElementById("stu-fee").value || 0),
+        status: "Active"
+      };
+      try {
+        await setDoc(doc(studentsCol, id), data);
+        showToast("Student saved to Cloud!");
+        e.target.reset();
+        loadStudents();
+      } catch (err) {
+        showToast("Save error: " + err.message, false);
+      }
+    };
+
+    window.loadStudents = async () => {
+      const list = document.getElementById("students-list");
+      list.innerHTML = `<p class="py-3 text-slate-400">Loading...</p>`;
+      const snap = await getDocs(studentsCol);
+      document.getElementById("stu-count").textContent = snap.size;
+      if (snap.empty) {
+        list.innerHTML = `<p class="py-3 text-slate-400">Abhi koi student add nahi hai.</p>`;
+        return;
+      }
+      list.innerHTML = snap.docs.map(d => {
+        const s = d.data();
+        return `<div class="py-3 flex justify-between items-center">
+          <div>
+            <p class="font-bold text-slate-800">${s.name} <span class="text-xs font-normal text-slate-500">(${s.batch})</span></p>
+            <p class="text-xs text-slate-500">Mobile: ${s.mobile} • Fee: ₹${s.monthlyFee || 0}</p>
+          </div>
+          <button onclick="deleteStudent('${s.id}')" class="text-rose-500 text-xs font-semibold hover:underline">Delete</button>
+        </div>`;
+      }).join("");
+    };
+
+    window.deleteStudent = async (id) => {
+      if (!confirm("Delete this student?")) return;
+      await deleteDoc(doc(studentsCol, id));
+      loadStudents();
+    };
+
+    window.logout = async () => {
+      await signOut(auth).catch(() => {});
+      document.getElementById("admin-app").classList.add("strict-hidden");
+      document.getElementById("student-portal").classList.add("strict-hidden");
+      document.getElementById("login-screen").classList.remove("strict-hidden");
+    };
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alpha Coaching Center • Secure Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .strict-hidden { display: none !important; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed top-4 right-4 z-50 px-4 py-3 rounded-xl text-white text-sm font-semibold shadow-lg"></div>
+
+  <!-- LOGIN SCREEN -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-950 via-indigo-950 to-blue-900 p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden">
+      <div class="p-8 pb-5 text-center bg-gradient-to-b from-blue-50 to-white border-b">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center text-3xl font-extrabold shadow-lg mb-3">α</div>
+        <h1 class="text-2xl font-extrabold text-slate-900">Alpha Coaching Center</h1>
+        <p class="text-xs text-slate-500 mt-1">UP Board & CBSE Board • Classes 1–12</p>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div id="auth-error" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium"></div>
+
+        <!-- Role Tabs -->
+        <div class="grid grid-cols-3 bg-slate-100 p-1 rounded-xl gap-1">
+          <button type="button" id="role-tab-admin" onclick="switchLoginRole('admin')" class="py-2 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm">Admin</button>
+          <button type="button" id="role-tab-teacher" onclick="switchLoginRole('teacher')" class="py-2 rounded-lg text-xs font-bold text-slate-500">Teacher</button>
+          <button type="button" id="role-tab-student" onclick="switchLoginRole('student')" class="py-2 rounded-lg text-xs font-bold text-slate-500">Student</button>
+        </div>
+
+        <!-- Admin Login -->
+        <div id="panel-admin" class="space-y-3">
+          <form onsubmit="handleAdminLogin(event)" class="space-y-3">
+            <input type="email" id="admin-email" required placeholder="drvipin2025@gmail.com" class="w-full px-4 py-2.5 rounded-xl border text-sm">
+            <input type="password" id="admin-password" required placeholder="Password" class="w-full px-4 py-2.5 rounded-xl border text-sm">
+            <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold">Admin Sign In</button>
+          </form>
+        </div>
+
+        <!-- Teacher Login -->
+        <div id="panel-teacher" class="hidden space-y-3">
+          <form onsubmit="handleTeacherLogin(event)" class="space-y-3">
+            <input type="tel" id="teacher-mobile" required maxlength="10" placeholder="10-digit Mobile Number" class="w-full px-4 py-2.5 rounded-xl border text-sm">
+            <input type="password" id="teacher-pin" required placeholder="4-digit PIN" class="w-full px-4 py-2.5 rounded-xl border text-sm">
+            <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">Teacher Sign In</button>
+          </form>
+        </div>
+
+        <!-- Student Login -->
+        <div id="panel-student" class="hidden space-y-3">
+          <form onsubmit="handleStudentLogin(event)" class="space-y-3">
+            <input type="tel" id="student-mobile" required maxlength="10" placeholder="10-digit Mobile Number" class="w-full px-4 py-2.5 rounded-xl border text-sm">
+            <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">View My Record</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN / TEACHER DASHBOARD -->
+  <div id="admin-app" class="strict-hidden max-w-5xl mx-auto p-4 sm:p-6 space-y-6">
+    <div class="bg-indigo-950 text-white p-5 rounded-2xl flex items-center justify-between shadow-lg">
+      <div>
+        <h2 class="text-xl font-bold">Alpha Coaching Center</h2>
+        <p id="user-role-label" class="text-xs text-blue-200"></p>
+      </div>
+      <button onclick="logout()" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-xs font-bold">Logout</button>
+    </div>
+
+    <!-- Add Student Form -->
+    <div id="add-student-card" class="bg-white p-5 rounded-2xl border shadow-sm space-y-4">
+      <h3 class="font-bold text-slate-800">Add New Student</h3>
+      <form onsubmit="addStudent(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <input type="text" id="stu-name" required placeholder="Student Name" class="px-3 py-2 border rounded-xl text-sm">
+        <input type="tel" id="stu-mobile" required maxlength="10" placeholder="10-digit Mobile" class="px-3 py-2 border rounded-xl text-sm">
+        <input type="text" id="stu-batch" required placeholder="Class / Batch (e.g. 10th UP)" class="px-3 py-2 border rounded-xl text-sm">
+        <input type="text" id="stu-father" placeholder="Father's Name" class="px-3 py-2 border rounded-xl text-sm">
+        <input type="number" id="stu-fee" placeholder="Monthly Fee (₹)" class="px-3 py-2 border rounded-xl text-sm">
+        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl py-2 text-sm">Save Student</button>
+      </form>
+    </div>
+
+    <!-- Student List -->
+    <div class="bg-white p-5 rounded-2xl border shadow-sm space-y-3">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-slate-800">Saved Students (<span id="stu-count">0</span>)</h3>
+        <button onclick="loadStudents()" class="text-xs text-blue-600 font-semibold"><i class="fa-solid fa-rotate"></i> Refresh</button>
+      </div>
+      <div id="students-list" class="divide-y text-sm"></div>
+    </div>
+  </div>
+
+  <!-- STUDENT READ-ONLY PORTAL -->
+  <div id="student-portal" class="strict-hidden max-w-2xl mx-auto p-4 sm:p-6 space-y-5">
+    <div class="bg-emerald-700 text-white p-5 rounded-2xl flex items-center justify-between shadow-lg">
+      <div>
+        <h2 class="text-lg font-bold">Student Portal</h2>
+        <p class="text-xs text-emerald-100">Alpha Coaching Center</p>
+      </div>
+      <button onclick="logout()" class="px-4 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-bold">Logout</button>
+    </div>
+    <div id="student-record-card" class="bg-white p-6 rounded-2xl border shadow-sm space-y-3"></div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, getDocs, deleteDoc, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD885gQj_FL5xwy9XnleW5rsL8urLFfYls",
+      authDomain: "alpha-coaching-center-eb955.firebaseapp.com",
+      projectId: "alpha-coaching-center-eb955",
+      storageBucket: "alpha-coaching-center-eb955.firebasestorage.app",
+      messagingSenderId: "86206702075",
+      appId: "1:86206702075:web:897e5b5b9f5fdef5e4eb5e",
+      measurementId: "G-4W50HNCS40"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // DIRECT TOP-LEVEL COLLECTIONS (Sabke liye accessible)
+    const studentsCol = collection(db, "students");
+    const teachersCol = collection(db, "teachers");
+
+    const cleanMobile = (m) => String(m || "").replace(/\D/g, "").slice(-10);
+
+    function showError(msg) {
+      const el = document.getElementById("auth-error");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
+    function showToast(msg, ok = true) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = `fixed top-4 right-4 z-50 px-4 py-3 rounded-xl text-white text-sm font-semibold shadow-lg ${ok ? "bg-emerald-600" : "bg-rose-600"}`;
+      setTimeout(() => el.classList.add("hidden"), 3000);
+    }
+
+    window.switchLoginRole = (role) => {
+      document.getElementById("auth-error").classList.add("hidden");
+      ["admin", "teacher", "student"].forEach(r => {
+        document.getElementById(`panel-${r}`).classList.toggle("hidden", r !== role);
+        const tab = document.getElementById(`role-tab-${r}`);
+        tab.className = r === role
+          ? "py-2 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm"
+          : "py-2 rounded-lg text-xs font-bold text-slate-500";
+      });
+    };
+
+    window.handleAdminLogin = async (e) => {
+      e.preventDefault();
+      try {
+        await signInWithEmailAndPassword(auth, document.getElementById("admin-email").value.trim(), document.getElementById("admin-password").value);
+        document.getElementById("login-screen").classList.add("strict-hidden");
+        document.getElementById("admin-app").classList.remove("strict-hidden");
+        document.getElementById("add-student-card").classList.remove("hidden");
+        document.getElementById("user-role-label").textContent = "Logged in as Admin (drvipin2025@gmail.com)";
+        loadStudents();
+      } catch (err) {
+        showError("Admin login failed: " + err.message);
+      }
+    };
+
+    window.handleTeacherLogin = async (e) => {
+      e.preventDefault();
+      const mob = cleanMobile(document.getElementById("teacher-mobile").value);
+      const pin = document.getElementById("teacher-pin").value.trim();
+      try {
+        const q = query(teachersCol, where("mobile", "==", mob), where("pin", "==", pin));
+        const snap = await getDocs(q);
+        if (snap.empty) return showError("Invalid teacher mobile number or PIN.");
+        document.getElementById("login-screen").classList.add("strict-hidden");
+        document.getElementById("admin-app").classList.remove("strict-hidden");
+        document.getElementById("add-student-card").classList.add("hidden");
+        document.getElementById("user-role-label").textContent = "Logged in as Teacher";
+        loadStudents();
+      } catch (err) {
+        showError("Error: " + err.message);
+      }
+    };
+
+    window.handleStudentLogin = async (e) => {
+      e.preventDefault();
+      const mob = cleanMobile(document.getElementById("student-mobile").value);
+      if (mob.length !== 10) return showError("Kripya sahi 10-digit mobile number daalein.");
+      try {
+        const q = query(studentsCol, where("mobile", "==", mob));
+        const snap = await getDocs(q);
+        if (snap.empty) return showError("Mobile number not found. Please contact Alpha Coaching Center Admin.");
+        const s = snap.docs[0].data();
+        document.getElementById("login-screen").classList.add("strict-hidden");
+        document.getElementById("student-portal").classList.remove("strict-hidden");
+        document.getElementById("student-record-card").innerHTML = `
+          <h3 class="text-xl font-extrabold text-slate-900">${s.name || "-"}</h3>
+          <div class="grid grid-cols-2 gap-3 pt-2 text-sm">
+            <div><span class="text-slate-500 text-xs block">Batch / Class</span><b>${s.batch || "-"}</b></div>
+            <div><span class="text-slate-500 text-xs block">Mobile</span><b>${s.mobile || "-"}</b></div>
+            <div><span class="text-slate-500 text-xs block">Father's Name</span><b>${s.fatherName || "-"}</b></div>
+            <div><span class="text-slate-500 text-xs block">Monthly Fee</span><b>₹${s.monthlyFee || 0}</b></div>
+          </div>`;
+      } catch (err) {
+        showError("Error: " + err.message);
+      }
+    };
+
+    window.addStudent = async (e) => {
+      e.preventDefault();
+      const mob = cleanMobile(document.getElementById("stu-mobile").value);
+      if (mob.length !== 10) return showToast("Sahi 10-digit mobile number daalein", false);
+      const id = "stu-" + Date.now();
+      const data = {
+        id,
+        name: document.getElementById("stu-name").value.trim(),
+        mobile: mob,
+        batch: document.getElementById("stu-batch").value.trim(),
+        fatherName: document.getElementById("stu-father").value.trim(),
+        monthlyFee: Number(document.getElementById("stu-fee").value || 0),
+        status: "Active"
+      };
+      try {
+        await setDoc(doc(studentsCol, id), data);
+        showToast("Student saved to Cloud!");
+        e.target.reset();
+        loadStudents();
+      } catch (err) {
+        showToast("Save error: " + err.message, false);
+      }
+    };
+
+    window.loadStudents = async () => {
+      const list = document.getElementById("students-list");
+      list.innerHTML = `<p class="py-3 text-slate-400">Loading...</p>`;
+      const snap = await getDocs(studentsCol);
+      document.getElementById("stu-count").textContent = snap.size;
+      if (snap.empty) {
+        list.innerHTML = `<p class="py-3 text-slate-400">Abhi koi student add nahi hai.</p>`;
+        return;
+      }
+      list.innerHTML = snap.docs.map(d => {
+        const s = d.data();
+        return `<div class="py-3 flex justify-between items-center">
+          <div>
+            <p class="font-bold text-slate-800">${s.name} <span class="text-xs font-normal text-slate-500">(${s.batch})</span></p>
+            <p class="text-xs text-slate-500">Mobile: ${s.mobile} • Fee: ₹${s.monthlyFee || 0}</p>
+          </div>
+          <button onclick="deleteStudent('${s.id}')" class="text-rose-500 text-xs font-semibold hover:underline">Delete</button>
+        </div>`;
+      }).join("");
+    };
+
+    window.deleteStudent = async (id) => {
+      if (!confirm("Delete this student?")) return;
+      await deleteDoc(doc(studentsCol, id));
+      loadStudents();
+    };
+
+    window.logout = async () => {
+      await signOut(auth).catch(() => {});
+      document.getElementById("admin-app").classList.add("strict-hidden");
+      document.getElementById("student-portal").classList.add("strict-hidden");
+      document.getElementById("login-screen").classList.remove("strict-hidden");
+    };
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alpha Coaching Center • Secure Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .strict-hidden { display: none !important; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed top-4 right-4 z-50 px-4 py-3 rounded-xl text-white text-sm font-semibold shadow-lg"></div>
+
+  <!-- LOGIN SCREEN -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-950 via-indigo-950 to-blue-900 p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden">
+      <div class="p-8 pb-5 text-center bg-gradient-to-b from-blue-50 to-white border-b">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center text-3xl font-extrabold shadow-lg mb-3">α</div>
+        <h1 class="text-2xl font-extrabold text-slate-900">Alpha Coaching Center</h1>
+        <p class="text-xs text-slate-500 mt-1">UP Board & CBSE Board • Classes 1–12</p>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div id="auth-error" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium"></div>
+
+        <!-- Role Tabs -->
+        <div class="grid grid-cols-3 bg-slate-100 p-1 rounded-xl gap-1">
+          <button type="button" id="role-tab-admin" onclick="switchLoginRole('admin')" class="py-2 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm">Admin</button>
+          <button type="button" id="role-tab-teacher" onclick="switchLoginRole('teacher')" class="py-2 rounded-lg text-xs font-bold text-slate-500">Teacher</button>
+          <button type="button" id="role-tab-student" onclick="switchLoginRole('student')" class="py-2 rounded-lg text-xs font-bold text-slate-500">Student</button>
+        </div>
+
+        <!-- Admin Login -->
+        <div id="panel-admin" class="space-y-3">
+          <form onsubmit="handleAdminLogin(event)" class="space-y-3">
+            <input type="email" id="admin-email" required placeholder="drvipin2025@gmail.com" class="w-full px-4 py-2.5 rounded-xl border text-sm">
+            <input type="password" id="admin-password" required placeholder="Password" class="w-full px-4 py-2.5 rounded-xl border text-sm">
+            <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold">Admin Sign In</button>
+          </form>
+        </div>
+
+        <!-- Teacher Login -->
+        <div id="panel-teacher" class="hidden space-y-3">
+          <form onsubmit="handleTeacherLogin(event)" class="space-y-3">
+            <input type="tel" id="teacher-mobile" required maxlength="10" placeholder="10-digit Mobile Number" class="w-full px-4 py-2.5 rounded-xl border text-sm">
+            <input type="password" id="teacher-pin" required placeholder="4-digit PIN" class="w-full px-4 py-2.5 rounded-xl border text-sm">
+            <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">Teacher Sign In</button>
+          </form>
+        </div>
+
+        <!-- Student Login -->
+        <div id="panel-student" class="hidden space-y-3">
+          <form onsubmit="handleStudentLogin(event)" class="space-y-3">
+            <input type="tel" id="student-mobile" required maxlength="10" placeholder="10-digit Mobile Number" class="w-full px-4 py-2.5 rounded-xl border text-sm">
+            <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">View My Record</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN / TEACHER DASHBOARD -->
+  <div id="admin-app" class="strict-hidden max-w-5xl mx-auto p-4 sm:p-6 space-y-6">
+    <div class="bg-indigo-950 text-white p-5 rounded-2xl flex items-center justify-between shadow-lg">
+      <div>
+        <h2 class="text-xl font-bold">Alpha Coaching Center</h2>
+        <p id="user-role-label" class="text-xs text-blue-200"></p>
+      </div>
+      <button onclick="logout()" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-xs font-bold">Logout</button>
+    </div>
+
+    <!-- Add Student Form -->
+    <div id="add-student-card" class="bg-white p-5 rounded-2xl border shadow-sm space-y-4">
+      <h3 class="font-bold text-slate-800">Add New Student</h3>
+      <form onsubmit="addStudent(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <input type="text" id="stu-name" required placeholder="Student Name" class="px-3 py-2 border rounded-xl text-sm">
+        <input type="tel" id="stu-mobile" required maxlength="10" placeholder="10-digit Mobile" class="px-3 py-2 border rounded-xl text-sm">
+        <input type="text" id="stu-batch" required placeholder="Class / Batch (e.g. 10th UP)" class="px-3 py-2 border rounded-xl text-sm">
+        <input type="text" id="stu-father" placeholder="Father's Name" class="px-3 py-2 border rounded-xl text-sm">
+        <input type="number" id="stu-fee" placeholder="Monthly Fee (₹)" class="px-3 py-2 border rounded-xl text-sm">
+        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl py-2 text-sm">Save Student</button>
+      </form>
+    </div>
+
+    <!-- Student List -->
+    <div class="bg-white p-5 rounded-2xl border shadow-sm space-y-3">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-slate-800">Saved Students (<span id="stu-count">0</span>)</h3>
+        <button onclick="loadStudents()" class="text-xs text-blue-600 font-semibold"><i class="fa-solid fa-rotate"></i> Refresh</button>
+      </div>
+      <div id="students-list" class="divide-y text-sm"></div>
+    </div>
+  </div>
+
+  <!-- STUDENT READ-ONLY PORTAL -->
+  <div id="student-portal" class="strict-hidden max-w-2xl mx-auto p-4 sm:p-6 space-y-5">
+    <div class="bg-emerald-700 text-white p-5 rounded-2xl flex items-center justify-between shadow-lg">
+      <div>
+        <h2 class="text-lg font-bold">Student Portal</h2>
+        <p class="text-xs text-emerald-100">Alpha Coaching Center</p>
+      </div>
+      <button onclick="logout()" class="px-4 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-bold">Logout</button>
+    </div>
+    <div id="student-record-card" class="bg-white p-6 rounded-2xl border shadow-sm space-y-3"></div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, getDocs, deleteDoc, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD885gQj_FL5xwy9XnleW5rsL8urLFfYls",
+      authDomain: "alpha-coaching-center-eb955.firebaseapp.com",
+      projectId: "alpha-coaching-center-eb955",
+      storageBucket: "alpha-coaching-center-eb955.firebasestorage.app",
+      messagingSenderId: "86206702075",
+      appId: "1:86206702075:web:897e5b5b9f5fdef5e4eb5e",
+      measurementId: "G-4W50HNCS40"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // DIRECT TOP-LEVEL COLLECTIONS (Sabke liye accessible)
+    const studentsCol = collection(db, "students");
+    const teachersCol = collection(db, "teachers");
+
+    const cleanMobile = (m) => String(m || "").replace(/\D/g, "").slice(-10);
+
+    function showError(msg) {
+      const el = document.getElementById("auth-error");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
+    function showToast(msg, ok = true) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = `fixed top-4 right-4 z-50 px-4 py-3 rounded-xl text-white text-sm font-semibold shadow-lg ${ok ? "bg-emerald-600" : "bg-rose-600"}`;
+      setTimeout(() => el.classList.add("hidden"), 3000);
+    }
+
+    window.switchLoginRole = (role) => {
+      document.getElementById("auth-error").classList.add("hidden");
+      ["admin", "teacher", "student"].forEach(r => {
+        document.getElementById(`panel-${r}`).classList.toggle("hidden", r !== role);
+        const tab = document.getElementById(`role-tab-${r}`);
+        tab.className = r === role
+          ? "py-2 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm"
+          : "py-2 rounded-lg text-xs font-bold text-slate-500";
+      });
+    };
+
+    window.handleAdminLogin = async (e) => {
+      e.preventDefault();
+      try {
+        await signInWithEmailAndPassword(auth, document.getElementById("admin-email").value.trim(), document.getElementById("admin-password").value);
+        document.getElementById("login-screen").classList.add("strict-hidden");
+        document.getElementById("admin-app").classList.remove("strict-hidden");
+        document.getElementById("add-student-card").classList.remove("hidden");
+        document.getElementById("user-role-label").textContent = "Logged in as Admin (drvipin2025@gmail.com)";
+        loadStudents();
+      } catch (err) {
+        showError("Admin login failed: " + err.message);
+      }
+    };
+
+    window.handleTeacherLogin = async (e) => {
+      e.preventDefault();
+      const mob = cleanMobile(document.getElementById("teacher-mobile").value);
+      const pin = document.getElementById("teacher-pin").value.trim();
+      try {
+        const q = query(teachersCol, where("mobile", "==", mob), where("pin", "==", pin));
+        const snap = await getDocs(q);
+        if (snap.empty) return showError("Invalid teacher mobile number or PIN.");
+        document.getElementById("login-screen").classList.add("strict-hidden");
+        document.getElementById("admin-app").classList.remove("strict-hidden");
+        document.getElementById("add-student-card").classList.add("hidden");
+        document.getElementById("user-role-label").textContent = "Logged in as Teacher";
+        loadStudents();
+      } catch (err) {
+        showError("Error: " + err.message);
+      }
+    };
+
+    window.handleStudentLogin = async (e) => {
+      e.preventDefault();
+      const mob = cleanMobile(document.getElementById("student-mobile").value);
+      if (mob.length !== 10) return showError("Kripya sahi 10-digit mobile number daalein.");
+      try {
+        const q = query(studentsCol, where("mobile", "==", mob));
+        const snap = await getDocs(q);
+        if (snap.empty) return showError("Mobile number not found. Please contact Alpha Coaching Center Admin.");
+        const s = snap.docs[0].data();
+        document.getElementById("login-screen").classList.add("strict-hidden");
+        document.getElementById("student-portal").classList.remove("strict-hidden");
+        document.getElementById("student-record-card").innerHTML = `
+          <h3 class="text-xl font-extrabold text-slate-900">${s.name || "-"}</h3>
+          <div class="grid grid-cols-2 gap-3 pt-2 text-sm">
+            <div><span class="text-slate-500 text-xs block">Batch / Class</span><b>${s.batch || "-"}</b></div>
+            <div><span class="text-slate-500 text-xs block">Mobile</span><b>${s.mobile || "-"}</b></div>
+            <div><span class="text-slate-500 text-xs block">Father's Name</span><b>${s.fatherName || "-"}</b></div>
+            <div><span class="text-slate-500 text-xs block">Monthly Fee</span><b>₹${s.monthlyFee || 0}</b></div>
+          </div>`;
+      } catch (err) {
+        showError("Error: " + err.message);
+      }
+    };
+
+    window.addStudent = async (e) => {
+      e.preventDefault();
+      const mob = cleanMobile(document.getElementById("stu-mobile").value);
+      if (mob.length !== 10) return showToast("Sahi 10-digit mobile number daalein", false);
+      const id = "stu-" + Date.now();
+      const data = {
+        id,
+        name: document.getElementById("stu-name").value.trim(),
+        mobile: mob,
+        batch: document.getElementById("stu-batch").value.trim(),
+        fatherName: document.getElementById("stu-father").value.trim(),
+        monthlyFee: Number(document.getElementById("stu-fee").value || 0),
+        status: "Active"
+      };
+      try {
+        await setDoc(doc(studentsCol, id), data);
+        showToast("Student saved to Cloud!");
+        e.target.reset();
+        loadStudents();
+      } catch (err) {
+        showToast("Save error: " + err.message, false);
+      }
+    };
+
+    window.loadStudents = async () => {
+      const list = document.getElementById("students-list");
+      list.innerHTML = `<p class="py-3 text-slate-400">Loading...</p>`;
+      const snap = await getDocs(studentsCol);
+      document.getElementById("stu-count").textContent = snap.size;
+      if (snap.empty) {
+        list.innerHTML = `<p class="py-3 text-slate-400">Abhi koi student add nahi hai.</p>`;
+        return;
+      }
+      list.innerHTML = snap.docs.map(d => {
+        const s = d.data();
+        return `<div class="py-3 flex justify-between items-center">
+          <div>
+            <p class="font-bold text-slate-800">${s.name} <span class="text-xs font-normal text-slate-500">(${s.batch})</span></p>
+            <p class="text-xs text-slate-500">Mobile: ${s.mobile} • Fee: ₹${s.monthlyFee || 0}</p>
+          </div>
+          <button onclick="deleteStudent('${s.id}')" class="text-rose-500 text-xs font-semibold hover:underline">Delete</button>
+        </div>`;
+      }).join("");
+    };
+
+    window.deleteStudent = async (id) => {
+      if (!confirm("Delete this student?")) return;
+      await deleteDoc(doc(studentsCol, id));
+      loadStudents();
+    };
+
+    window.logout = async () => {
+      await signOut(auth).catch(() => {});
+      document.getElementById("admin-app").classList.add("strict-hidden");
+      document.getElementById("student-portal").classList.add("strict-hidden");
+      document.getElementById("login-screen").classList.remove("strict-hidden");
+    };
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alpha Coaching Center • Secure Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .strict-hidden { display: none !important; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed top-4 right-4 z-50 px-4 py-3 rounded-xl text-white text-sm font-semibold shadow-lg"></div>
+
+  <!-- LOGIN SCREEN -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-950 via-indigo-950 to-blue-900 p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden">
+      <div class="p-8 pb-5 text-center bg-gradient-to-b from-blue-50 to-white border-b">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center text-3xl font-extrabold shadow-lg mb-3">α</div>
+        <h1 class="text-2xl font-extrabold text-slate-900">Alpha Coaching Center</h1>
+        <p class="text-xs text-slate-500 mt-1">UP Board & CBSE Board • Classes 1–12</p>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div id="auth-error" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium"></div>
+
+        <!-- Role Tabs -->
+        <div class="grid grid-cols-3 bg-slate-100 p-1 rounded-xl gap-1">
+          <button type="button" id="role-tab-admin" onclick="switchLoginRole('admin')" class="py-2 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm">Admin</button>
+          <button type="button" id="role-tab-teacher" onclick="switchLoginRole('teacher')" class="py-2 rounded-lg text-xs font-bold text-slate-500">Teacher</button>
+          <button type="button" id="role-tab-student" onclick="switchLoginRole('student')" class="py-2 rounded-lg text-xs font-bold text-slate-500">Student</button>
+        </div>
+
+        <!-- Admin Login -->
+        <div id="panel-admin" class="space-y-3">
+          <form onsubmit="handleAdminLogin(event)" class="space-y-3">
+            <input type="email" id="admin-email" required placeholder="drvipin2025@gmail.com" class="w-full px-4 py-2.5 rounded-xl border text-sm">
+            <input type="password" id="admin-password" required placeholder="Password" class="w-full px-4 py-2.5 rounded-xl border text-sm">
+            <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold">Admin Sign In</button>
+          </form>
+        </div>
+
+        <!-- Teacher Login -->
+        <div id="panel-teacher" class="hidden space-y-3">
+          <form onsubmit="handleTeacherLogin(event)" class="space-y-3">
+            <input type="tel" id="teacher-mobile" required maxlength="10" placeholder="10-digit Mobile Number" class="w-full px-4 py-2.5 rounded-xl border text-sm">
+            <input type="password" id="teacher-pin" required placeholder="4-digit PIN" class="w-full px-4 py-2.5 rounded-xl border text-sm">
+            <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">Teacher Sign In</button>
+          </form>
+        </div>
+
+        <!-- Student Login -->
+        <div id="panel-student" class="hidden space-y-3">
+          <form onsubmit="handleStudentLogin(event)" class="space-y-3">
+            <input type="tel" id="student-mobile" required maxlength="10" placeholder="10-digit Mobile Number" class="w-full px-4 py-2.5 rounded-xl border text-sm">
+            <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">View My Record</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN / TEACHER DASHBOARD -->
+  <div id="admin-app" class="strict-hidden max-w-5xl mx-auto p-4 sm:p-6 space-y-6">
+    <div class="bg-indigo-950 text-white p-5 rounded-2xl flex items-center justify-between shadow-lg">
+      <div>
+        <h2 class="text-xl font-bold">Alpha Coaching Center</h2>
+        <p id="user-role-label" class="text-xs text-blue-200"></p>
+      </div>
+      <button onclick="logout()" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-xs font-bold">Logout</button>
+    </div>
+
+    <!-- Add Student Form -->
+    <div id="add-student-card" class="bg-white p-5 rounded-2xl border shadow-sm space-y-4">
+      <h3 class="font-bold text-slate-800">Add New Student</h3>
+      <form onsubmit="addStudent(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <input type="text" id="stu-name" required placeholder="Student Name" class="px-3 py-2 border rounded-xl text-sm">
+        <input type="tel" id="stu-mobile" required maxlength="10" placeholder="10-digit Mobile" class="px-3 py-2 border rounded-xl text-sm">
+        <input type="text" id="stu-batch" required placeholder="Class / Batch (e.g. 10th UP)" class="px-3 py-2 border rounded-xl text-sm">
+        <input type="text" id="stu-father" placeholder="Father's Name" class="px-3 py-2 border rounded-xl text-sm">
+        <input type="number" id="stu-fee" placeholder="Monthly Fee (₹)" class="px-3 py-2 border rounded-xl text-sm">
+        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl py-2 text-sm">Save Student</button>
+      </form>
+    </div>
+
+    <!-- Student List -->
+    <div class="bg-white p-5 rounded-2xl border shadow-sm space-y-3">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-slate-800">Saved Students (<span id="stu-count">0</span>)</h3>
+        <button onclick="loadStudents()" class="text-xs text-blue-600 font-semibold"><i class="fa-solid fa-rotate"></i> Refresh</button>
+      </div>
+      <div id="students-list" class="divide-y text-sm"></div>
+    </div>
+  </div>
+
+  <!-- STUDENT READ-ONLY PORTAL -->
+  <div id="student-portal" class="strict-hidden max-w-2xl mx-auto p-4 sm:p-6 space-y-5">
+    <div class="bg-emerald-700 text-white p-5 rounded-2xl flex items-center justify-between shadow-lg">
+      <div>
+        <h2 class="text-lg font-bold">Student Portal</h2>
+        <p class="text-xs text-emerald-100">Alpha Coaching Center</p>
+      </div>
+      <button onclick="logout()" class="px-4 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-bold">Logout</button>
+    </div>
+    <div id="student-record-card" class="bg-white p-6 rounded-2xl border shadow-sm space-y-3"></div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, getDocs, deleteDoc, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD885gQj_FL5xwy9XnleW5rsL8urLFfYls",
+      authDomain: "alpha-coaching-center-eb955.firebaseapp.com",
+      projectId: "alpha-coaching-center-eb955",
+      storageBucket: "alpha-coaching-center-eb955.firebasestorage.app",
+      messagingSenderId: "86206702075",
+      appId: "1:86206702075:web:897e5b5b9f5fdef5e4eb5e",
+      measurementId: "G-4W50HNCS40"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // DIRECT TOP-LEVEL COLLECTIONS (Sabke liye accessible)
+    const studentsCol = collection(db, "students");
+    const teachersCol = collection(db, "teachers");
+
+    const cleanMobile = (m) => String(m || "").replace(/\D/g, "").slice(-10);
+
+    function showError(msg) {
+      const el = document.getElementById("auth-error");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
+    function showToast(msg, ok = true) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = `fixed top-4 right-4 z-50 px-4 py-3 rounded-xl text-white text-sm font-semibold shadow-lg ${ok ? "bg-emerald-600" : "bg-rose-600"}`;
+      setTimeout(() => el.classList.add("hidden"), 3000);
+    }
+
+    window.switchLoginRole = (role) => {
+      document.getElementById("auth-error").classList.add("hidden");
+      ["admin", "teacher", "student"].forEach(r => {
+        document.getElementById(`panel-${r}`).classList.toggle("hidden", r !== role);
+        const tab = document.getElementById(`role-tab-${r}`);
+        tab.className = r === role
+          ? "py-2 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm"
+          : "py-2 rounded-lg text-xs font-bold text-slate-500";
+      });
+    };
+
+    window.handleAdminLogin = async (e) => {
+      e.preventDefault();
+      try {
+        await signInWithEmailAndPassword(auth, document.getElementById("admin-email").value.trim(), document.getElementById("admin-password").value);
+        document.getElementById("login-screen").classList.add("strict-hidden");
+        document.getElementById("admin-app").classList.remove("strict-hidden");
+        document.getElementById("add-student-card").classList.remove("hidden");
+        document.getElementById("user-role-label").textContent = "Logged in as Admin (drvipin2025@gmail.com)";
+        loadStudents();
+      } catch (err) {
+        showError("Admin login failed: " + err.message);
+      }
+    };
+
+    window.handleTeacherLogin = async (e) => {
+      e.preventDefault();
+      const mob = cleanMobile(document.getElementById("teacher-mobile").value);
+      const pin = document.getElementById("teacher-pin").value.trim();
+      try {
+        const q = query(teachersCol, where("mobile", "==", mob), where("pin", "==", pin));
+        const snap = await getDocs(q);
+        if (snap.empty) return showError("Invalid teacher mobile number or PIN.");
+        document.getElementById("login-screen").classList.add("strict-hidden");
+        document.getElementById("admin-app").classList.remove("strict-hidden");
+        document.getElementById("add-student-card").classList.add("hidden");
+        document.getElementById("user-role-label").textContent = "Logged in as Teacher";
+        loadStudents();
+      } catch (err) {
+        showError("Error: " + err.message);
+      }
+    };
+
+    window.handleStudentLogin = async (e) => {
+      e.preventDefault();
+      const mob = cleanMobile(document.getElementById("student-mobile").value);
+      if (mob.length !== 10) return showError("Kripya sahi 10-digit mobile number daalein.");
+      try {
+        const q = query(studentsCol, where("mobile", "==", mob));
+        const snap = await getDocs(q);
+        if (snap.empty) return showError("Mobile number not found. Please contact Alpha Coaching Center Admin.");
+        const s = snap.docs[0].data();
+        document.getElementById("login-screen").classList.add("strict-hidden");
+        document.getElementById("student-portal").classList.remove("strict-hidden");
+        document.getElementById("student-record-card").innerHTML = `
+          <h3 class="text-xl font-extrabold text-slate-900">${s.name || "-"}</h3>
+          <div class="grid grid-cols-2 gap-3 pt-2 text-sm">
+            <div><span class="text-slate-500 text-xs block">Batch / Class</span><b>${s.batch || "-"}</b></div>
+            <div><span class="text-slate-500 text-xs block">Mobile</span><b>${s.mobile || "-"}</b></div>
+            <div><span class="text-slate-500 text-xs block">Father's Name</span><b>${s.fatherName || "-"}</b></div>
+            <div><span class="text-slate-500 text-xs block">Monthly Fee</span><b>₹${s.monthlyFee || 0}</b></div>
+          </div>`;
+      } catch (err) {
+        showError("Error: " + err.message);
+      }
+    };
+
+    window.addStudent = async (e) => {
+      e.preventDefault();
+      const mob = cleanMobile(document.getElementById("stu-mobile").value);
+      if (mob.length !== 10) return showToast("Sahi 10-digit mobile number daalein", false);
+      const id = "stu-" + Date.now();
+      const data = {
+        id,
+        name: document.getElementById("stu-name").value.trim(),
+        mobile: mob,
+        batch: document.getElementById("stu-batch").value.trim(),
+        fatherName: document.getElementById("stu-father").value.trim(),
+        monthlyFee: Number(document.getElementById("stu-fee").value || 0),
+        status: "Active"
+      };
+      try {
+        await setDoc(doc(studentsCol, id), data);
+        showToast("Student saved to Cloud!");
+        e.target.reset();
+        loadStudents();
+      } catch (err) {
+        showToast("Save error: " + err.message, false);
+      }
+    };
+
+    window.loadStudents = async () => {
+      const list = document.getElementById("students-list");
+      list.innerHTML = `<p class="py-3 text-slate-400">Loading...</p>`;
+      const snap = await getDocs(studentsCol);
+      document.getElementById("stu-count").textContent = snap.size;
+      if (snap.empty) {
+        list.innerHTML = `<p class="py-3 text-slate-400">Abhi koi student add nahi hai.</p>`;
+        return;
+      }
+      list.innerHTML = snap.docs.map(d => {
+        const s = d.data();
+        return `<div class="py-3 flex justify-between items-center">
+          <div>
+            <p class="font-bold text-slate-800">${s.name} <span class="text-xs font-normal text-slate-500">(${s.batch})</span></p>
+            <p class="text-xs text-slate-500">Mobile: ${s.mobile} • Fee: ₹${s.monthlyFee || 0}</p>
+          </div>
+          <button onclick="deleteStudent('${s.id}')" class="text-rose-500 text-xs font-semibold hover:underline">Delete</button>
+        </div>`;
+      }).join("");
+    };
+
+    window.deleteStudent = async (id) => {
+      if (!confirm("Delete this student?")) return;
+      await deleteDoc(doc(studentsCol, id));
+      loadStudents();
+    };
+
+    window.logout = async () => {
+      await signOut(auth).catch(() => {});
+      document.getElementById("admin-app").classList.add("strict-hidden");
+      document.getElementById("student-portal").classList.add("strict-hidden");
+      document.getElementById("login-screen").classList.remove("strict-hidden");
+    };
+  </script>
+</body>
+</html>
