@@ -19,11 +19,11 @@
     .role-tabs { display: flex; background: #f1f5f9; border-radius: 10px; padding: 4px; margin-bottom: 16px; }
     .role-tab { flex: 1; text-align: center; padding: 9px; font-size: 13px; font-weight: 600; color: #64748b; border-radius: 8px; cursor: pointer; border: none; background: transparent; }
     .role-tab.active { background: #fff; color: #2563eb; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-    input, select { width: 100%; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 13.5px; margin-bottom: 10px; outline: none; background: #fff; }
+    input, select { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 13px; margin-bottom: 9px; outline: none; background: #fff; }
     input:focus, select:focus { border-color: #2563eb; }
     .btn { width: 100%; padding: 11px; border: none; border-radius: 9px; font-size: 14px; font-weight: 600; cursor: pointer; background: #2563eb; color: #fff; }
     .btn:hover { background: #1d4ed8; }
-    .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; }
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; }
     .btn-blue { background: #2563eb; color: #fff; }
     .btn-green { background: #16a34a; color: #fff; }
     .btn-red { background: #ef4444; color: #fff; }
@@ -31,7 +31,7 @@
     .btn-outline-red { background: transparent; border: 1px solid #ef4444; color: #ef4444; }
     .hint { font-size: 12px; color: #64748b; text-align: center; margin-top: 8px; }
 
-    /* APP LAYOUT (Sidebar + Main) */
+    /* APP LAYOUT */
     .app-shell { display: flex; min-height: 100vh; }
     .sidebar { width: 240px; background: #0f172a; color: #e2e8f0; display: flex; flex-direction: column; justify-content: space-between; padding: 16px 12px; flex-shrink: 0; }
     .brand { display: flex; align-items: center; gap: 10px; padding: 4px 6px 18px; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 14px; }
@@ -45,7 +45,7 @@
     .conn-status { font-size: 12px; color: #4ade80; padding: 4px 8px 10px; display: flex; align-items: center; gap: 6px; }
     .logout-btn { width: 100%; padding: 9px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.05); color: #f8fafc; border-radius: 8px; font-size: 13px; cursor: pointer; }
 
-    /* MAIN CONTENT */
+    /* MAIN */
     .main { flex: 1; padding: 20px; overflow-y: auto; max-width: 1100px; }
     .topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid #e2e8f0; }
     .topbar h1 { font-size: 20px; font-weight: 700; color: #0f172a; }
@@ -62,7 +62,7 @@
     .kpi-sub { font-size: 12px; font-weight: 500; }
     .kpi-icon { width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
     .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px; margin-bottom: 16px; }
-    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 8px; flex-wrap: wrap; }
     .card-head h3 { font-size: 15px; font-weight: 700; color: #0f172a; }
     .link-sm { font-size: 12.5px; color: #2563eb; font-weight: 600; cursor: pointer; background: none; border: none; }
 
@@ -86,19 +86,23 @@
     .badge-green { background: #dcfce7; color: #166534; }
     .badge-red { background: #fee2e2; color: #991b1b; }
     .badge-amber { background: #fef3c7; color: #92400e; }
+    .badge-blue { background: #dbeafe; color: #1d4ed8; }
     .badge-gray { background: #e2e8f0; color: #475569; }
-    .row { display: flex; gap: 8px; align-items: center; }
-    .row input { margin-bottom: 0; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .fee-form-grid { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 7px; margin-top: 9px; align-items: center; }
+    .fee-form-grid input, .fee-form-grid select { margin-bottom: 0; padding: 8px 9px; font-size: 12px; }
+    .history-box { margin-top: 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px; padding: 9px; }
+    .hist-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px solid #e2e8f0; font-size: 12px; gap: 8px; }
+    .hist-row:last-child { border-bottom: none; }
 
     /* MODAL */
-    .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.5); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.5); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; overflow-y: auto; }
     .modal { background: #fff; width: 100%; max-width: 440px; border-radius: 16px; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.2); }
 
     /* STUDENT PORTAL */
     .st-wrap { max-width: 560px; margin: 0 auto; padding: 16px; }
     .st-header { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff; border-radius: 16px; padding: 18px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
 
-    /* MOBILE RESPONSIVE */
     @media (max-width: 768px) {
       .app-shell { flex-direction: column; }
       .sidebar { width: 100%; padding: 12px; }
@@ -110,6 +114,7 @@
       .logout-btn { width: auto; padding: 6px 12px; }
       .main { padding: 14px; }
       .date-meta { text-align: left; }
+      .fee-form-grid { grid-template-columns: 1fr 1fr; }
     }
   </style>
 </head>
@@ -192,7 +197,7 @@
       </div>
     </div>
 
-    <!-- TAB: DASHBOARD -->
+    <!-- DASHBOARD -->
     <section id="tab_dashboard">
       <div class="kpi-grid">
         <div class="kpi-card">
@@ -246,7 +251,7 @@
       </div>
     </section>
 
-    <!-- TAB: STUDENTS -->
+    <!-- STUDENTS -->
     <section id="tab_students" class="hidden">
       <div class="card">
         <div class="card-head">
@@ -257,7 +262,7 @@
       </div>
     </section>
 
-    <!-- TAB: TEACHERS -->
+    <!-- TEACHERS -->
     <section id="tab_teachers" class="hidden">
       <div class="card">
         <div class="card-head"><h3>Faculty &amp; Teachers</h3></div>
@@ -265,7 +270,7 @@
       </div>
     </section>
 
-    <!-- TAB: ATTENDANCE -->
+    <!-- ATTENDANCE -->
     <section id="tab_attendance" class="hidden">
       <div class="card">
         <div class="card-head"><h3>Mark Attendance (उपस्थिति)</h3></div>
@@ -275,20 +280,20 @@
       </div>
     </section>
 
-    <!-- TAB: FEES RECORD -->
+    <!-- FEES RECORD -->
     <section id="tab_fees" class="hidden">
       <div class="card">
-        <div class="card-head"><h3>Fees Record (फीस)</h3></div>
+        <div class="card-head"><h3>Month-wise Fees Record (फीस व इतिहास)</h3></div>
         <div class="kpi-grid" style="margin-bottom:14px;">
-          <div class="kpi-card"><div><div class="kpi-label">Total Fee</div><div class="kpi-val" id="feeSumTotal">₹0</div></div></div>
-          <div class="kpi-card"><div><div class="kpi-label">Collected (Jama)</div><div class="kpi-val" style="color:#16a34a;" id="feeSumPaid">₹0</div></div></div>
-          <div class="kpi-card"><div><div class="kpi-label">Pending (Baki)</div><div class="kpi-val" style="color:#ef4444;" id="feeSumPending">₹0</div></div></div>
+          <div class="kpi-card"><div><div class="kpi-label">Monthly Fee Total</div><div class="kpi-val" id="feeSumTotal">₹0</div></div></div>
+          <div class="kpi-card"><div><div class="kpi-label">Total Collected (Jama)</div><div class="kpi-val" style="color:#16a34a;" id="feeSumPaid">₹0</div></div></div>
+          <div class="kpi-card"><div><div class="kpi-label">Current Pending</div><div class="kpi-val" style="color:#ef4444;" id="feeSumPending">₹0</div></div></div>
         </div>
         <div id="feesList"></div>
       </div>
     </section>
 
-    <!-- TAB: SETTINGS & BACKUP -->
+    <!-- SETTINGS -->
     <section id="tab_settings" class="hidden">
       <div class="card" style="max-width:480px;">
         <div class="card-head"><h3>Admin &amp; Teacher Passwords (Live Cloud)</h3></div>
@@ -325,8 +330,37 @@
       <option value="Special English 9-12">Special English 9-12</option>
     </select>
     <input type="text" id="sFather" placeholder="Father's Name" />
+    <input type="text" id="sAddress" placeholder="Address / Village (पता)" />
     <input type="number" id="sFee" placeholder="Monthly Fee (₹)" />
+    <label style="font-size:12px;color:#475569;display:block;margin-bottom:3px;">Joining / Admission Date (कब से आए):</label>
+    <input type="date" id="sJoinDate" />
     <button class="btn" onclick="addStudent()">Save Student</button>
+  </div>
+</div>
+
+<!-- EDIT STUDENT MODAL -->
+<div id="editModal" class="modal-bg hidden">
+  <div class="modal">
+    <div class="card-head">
+      <h3>Edit Student Details</h3>
+      <button class="link-sm" style="color:#64748b;" onclick="closeEditModal()">Close ✕</button>
+    </div>
+    <input type="text" id="eName" placeholder="Student Name" />
+    <select id="eClass">
+      <option value="Class 1-5">Class 1-5</option>
+      <option value="Class 6-8">Class 6-8</option>
+      <option value="Class 9">Class 9</option>
+      <option value="Class 10">Class 10</option>
+      <option value="Class 11">Class 11</option>
+      <option value="Class 12">Class 12</option>
+      <option value="Special English 9-12">Special English 9-12</option>
+    </select>
+    <input type="text" id="eFather" placeholder="Father's Name" />
+    <input type="text" id="eAddress" placeholder="Address / Village (पता)" />
+    <input type="number" id="eFee" placeholder="Monthly Fee (₹)" />
+    <label style="font-size:12px;color:#475569;display:block;margin-bottom:3px;">Joining / Admission Date:</label>
+    <input type="date" id="eJoinDate" />
+    <button class="btn btn-green" onclick="saveEditStudent()">Update Details</button>
   </div>
 </div>
 
@@ -341,8 +375,13 @@
   </div>
 
   <div class="card">
-    <div class="card-head"><h3>My Profile &amp; Fee Status</h3></div>
+    <div class="card-head"><h3>My Profile &amp; Joining Date</h3></div>
     <div id="studentDetailsBox" class="meta" style="font-size:13.5px;"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h3>My Fee History (किस महीने की फीस कब दी)</h3></div>
+    <div id="stFeeHistory"></div>
   </div>
 
   <div class="card">
@@ -379,14 +418,15 @@
   firebase.initializeApp(firebaseConfig);
   const db = firebase.firestore();
 
-  const BATCHES = [
-    "Class 1-5", "Class 6-8", "Class 9", "Class 10", "Class 11", "Class 12", "Special English 9-12"
-  ];
-
+  const BATCHES = ["Class 1-5", "Class 6-8", "Class 9", "Class 10", "Class 11", "Class 12", "Special English 9-12"];
   const TEACHERS = [
     { initial: "K", name: "Kamaldeep Ray", desc: "Special English Batch (Class 9-12)", qual: "B.Sc., M.Sc., B.Ed., CTET, UPTET" },
     { initial: "S", name: "Sharad Kumar", desc: "All Subjects (Class 1-8)", qual: "B.Sc., B.T.C." },
     { initial: "V", name: "Vipin Kumar", desc: "Science & Math (Class 1-12)", qual: "B.Sc., B.Ed." }
+  ];
+  const MONTHS_OPTIONS = [
+    "April 2026","May 2026","June 2026","July 2026","August 2026","September 2026",
+    "October 2026","November 2026","December 2026","January 2027","February 2027","March 2027"
   ];
 
   let adminPassword = localStorage.getItem('alpha_admin_pass') || 'admin123';
@@ -396,12 +436,13 @@
   let attendance = JSON.parse(localStorage.getItem('alpha_attendance') || '{}');
   let currentRole = 'admin';
   let activeStudentMobile = null;
+  let editMobile = null;
 
   const today = new Date().toISOString().split('T')[0];
   document.getElementById('attDate').value = today;
+  document.getElementById('sJoinDate').value = today;
   document.getElementById('liveDateText').innerText = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
-  // Render static faculty lists
   const facultyHtml = TEACHERS.map(t => `
     <div class="faculty-item">
       <div class="avatar">${t.initial}</div>
@@ -416,7 +457,24 @@
   document.getElementById('teachersTabList').innerHTML = facultyHtml;
   document.getElementById('stFacultyList').innerHTML = facultyHtml;
 
-  // Firebase Live Listeners
+  function fmtDate(dStr) {
+    if (!dStr) return '-';
+    const d = new Date(dStr);
+    if (isNaN(d.getTime())) return dStr;
+    return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+  function getJoinDate(s) {
+    if (s.joinDate) return s.joinDate;
+    if (s.createdAt) return new Date(s.createdAt).toISOString().split('T')[0];
+    return '';
+  }
+  function getFeeHistory(s) { return Array.isArray(s.feeHistory) ? s.feeHistory : []; }
+  function getTotalPaidFromHistory(s) {
+    const hist = getFeeHistory(s);
+    if (hist.length > 0) return hist.reduce((sum, h) => sum + (Number(h.amount) || 0), 0);
+    return Number(s.paidFee) || 0;
+  }
+
   db.collection('config').doc('auth').onSnapshot(doc => {
     if (doc.exists) {
       const d = doc.data();
@@ -428,16 +486,7 @@
       localStorage.setItem('alpha_teacher_pass', teacherPassword);
     }
     document.getElementById('cloudStatus').innerText = '● Cloud Connected';
-    document.getElementById('cloudStatus').style.background = '#dcfce7';
-    document.getElementById('cloudStatus').style.color = '#166534';
     document.getElementById('sideConnStatus').innerText = '● Connected';
-    document.getElementById('sideConnStatus').style.color = '#4ade80';
-  }, () => {
-    document.getElementById('cloudStatus').innerText = '● Offline / Local Mode';
-    document.getElementById('cloudStatus').style.background = '#fef3c7';
-    document.getElementById('cloudStatus').style.color = '#92400e';
-    document.getElementById('sideConnStatus').innerText = '● Offline';
-    document.getElementById('sideConnStatus').style.color = '#fbbf24';
   });
 
   db.collection('students').onSnapshot(snap => {
@@ -481,17 +530,15 @@
   function loginAdmin() {
     const email = document.getElementById('adminEmail').value.trim();
     const pass = document.getElementById('adminPass').value.trim();
-    if (email === 'drvipin2025@gmail.com' && pass === adminPassword) {
-      openStaff('admin');
-    } else alert('Galat Email ya Password!');
+    if (email === 'drvipin2025@gmail.com' && pass === adminPassword) openStaff('admin');
+    else alert('Galat Email ya Password!');
   }
 
   function loginTeacher() {
     const id = document.getElementById('teacherId').value.trim().toLowerCase();
     const pass = document.getElementById('teacherPass').value.trim();
-    if (id === teacherUser.toLowerCase() && pass === teacherPassword) {
-      openStaff('teacher');
-    } else alert('Galat Teacher Username ya Password!');
+    if (id === teacherUser.toLowerCase() && pass === teacherPassword) openStaff('teacher');
+    else alert('Galat Teacher Username ya Password!');
   }
 
   function openStaff(role) {
@@ -532,16 +579,14 @@
     students: 'Students (छात्र)',
     teachers: 'Teachers (शिक्षक)',
     attendance: 'Attendance (उपस्थिति)',
-    fees: 'Fees Record (फीस)',
+    fees: 'Fees Record (फीस व इतिहास)',
     settings: 'Settings & Backup'
   };
 
   function switchNav(tab, btn) {
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
-    Object.keys(TITLES).forEach(k => {
-      document.getElementById('tab_' + k).classList.toggle('hidden', k !== tab);
-    });
+    Object.keys(TITLES).forEach(k => document.getElementById('tab_' + k).classList.toggle('hidden', k !== tab));
     document.getElementById('pageTitle').innerText = TITLES[tab];
   }
 
@@ -553,29 +598,57 @@
   function openAddModal() { document.getElementById('addModal').classList.remove('hidden'); }
   function closeAddModal() { document.getElementById('addModal').classList.add('hidden'); }
 
+  function openEditModal(mobile) {
+    const s = students.find(x => x.mobile === mobile);
+    if (!s) return;
+    editMobile = mobile;
+    document.getElementById('eName').value = s.name || '';
+    document.getElementById('eClass').value = s.classBatch || 'Class 1-5';
+    document.getElementById('eFather').value = s.father || '';
+    document.getElementById('eAddress').value = s.address || '';
+    document.getElementById('eFee').value = s.fee || 0;
+    document.getElementById('eJoinDate').value = getJoinDate(s) || today;
+    document.getElementById('editModal').classList.remove('hidden');
+  }
+  function closeEditModal() { document.getElementById('editModal').classList.add('hidden'); editMobile = null; }
+
+  async function saveEditStudent() {
+    if (!editMobile) return;
+    const name = document.getElementById('eName').value.trim();
+    const classBatch = document.getElementById('eClass').value;
+    const father = document.getElementById('eFather').value.trim();
+    const address = document.getElementById('eAddress').value.trim();
+    const fee = Number(document.getElementById('eFee').value) || 0;
+    const joinDate = document.getElementById('eJoinDate').value || today;
+    if (!name) return alert('Student Name zaroor likhein.');
+    await db.collection('students').doc(editMobile).set({ name, classBatch, father, address, fee, joinDate }, { merge: true });
+    closeEditModal();
+  }
+
   async function addStudent() {
     const name = document.getElementById('sName').value.trim();
     const mobile = document.getElementById('sMobile').value.trim();
     const classBatch = document.getElementById('sClass').value;
     const father = document.getElementById('sFather').value.trim();
+    const address = document.getElementById('sAddress').value.trim();
     const fee = Number(document.getElementById('sFee').value.trim()) || 0;
+    const joinDate = document.getElementById('sJoinDate').value || today;
     if (!name || mobile.length !== 10 || !classBatch) return alert('Name, 10-digit Mobile aur Class bharein.');
     if (students.some(s => s.mobile === mobile)) return alert('Is mobile se student pehle se hai.');
     await db.collection('students').doc(mobile).set({
-      name, mobile, classBatch, father, fee, paidFee: 0, lastPaidDate: '', createdAt: Date.now()
+      name, mobile, classBatch, father, address, fee, joinDate, paidFee: 0, feeHistory: [], createdAt: Date.now()
     });
     document.getElementById('sName').value = '';
     document.getElementById('sMobile').value = '';
     document.getElementById('sClass').value = '';
     document.getElementById('sFather').value = '';
+    document.getElementById('sAddress').value = '';
     document.getElementById('sFee').value = '';
     closeAddModal();
   }
 
   async function deleteStudent(mobile) {
-    if (confirm('Is student ko delete karein?')) {
-      await db.collection('students').doc(mobile).delete();
-    }
+    if (confirm('Is student ko delete karein?')) await db.collection('students').doc(mobile).delete();
   }
 
   async function markAtt(mobile, status) {
@@ -583,20 +656,24 @@
     await db.collection('attendance').doc(date).set({ [mobile]: status }, { merge: true });
   }
 
-  async function payFee(mobile) {
-    const inp = document.getElementById('pay_' + mobile);
-    const amt = Number(inp.value);
-    if (!amt || amt <= 0) return alert('Sahi amount daalein.');
+  async function addFeePayment(mobile) {
+    const month = document.getElementById('fMonth_' + mobile).value;
+    const amount = Number(document.getElementById('fAmt_' + mobile).value);
+    const paidDate = document.getElementById('fDate_' + mobile).value || today;
+    if (!month || !amount || amount <= 0) return alert('Month aur sahi Amount (₹) daalein.');
     const s = students.find(x => x.mobile === mobile);
-    const newPaid = (Number(s.paidFee) || 0) + amt;
-    await db.collection('students').doc(mobile).set({ paidFee: newPaid, lastPaidDate: today }, { merge: true });
-    inp.value = '';
+    const hist = [...getFeeHistory(s), { id: Date.now().toString(), month, amount, paidDate }];
+    const totalPaid = hist.reduce((sum, h) => sum + (Number(h.amount) || 0), 0);
+    await db.collection('students').doc(mobile).set({ feeHistory: hist, paidFee: totalPaid, lastPaidDate: paidDate }, { merge: true });
+    document.getElementById('fAmt_' + mobile).value = '';
   }
 
-  async function resetFee(mobile) {
-    if (confirm('Is student ka Paid Fee 0 (reset) karein?')) {
-      await db.collection('students').doc(mobile).set({ paidFee: 0, lastPaidDate: '' }, { merge: true });
-    }
+  async function deleteFeeEntry(mobile, entryId) {
+    if (!confirm('Is fee entry ko history se delete karein?')) return;
+    const s = students.find(x => x.mobile === mobile);
+    const hist = getFeeHistory(s).filter(h => h.id !== entryId);
+    const totalPaid = hist.reduce((sum, h) => sum + (Number(h.amount) || 0), 0);
+    await db.collection('students').doc(mobile).set({ feeHistory: hist, paidFee: totalPaid }, { merge: true });
   }
 
   async function updateAdminPass() {
@@ -621,7 +698,6 @@
     document.getElementById('kpiTotalStudents').innerText = total;
     document.getElementById('kpiActiveStudents').innerText = total + ' Active';
 
-    // Today's attendance KPI
     const dayAtt = attendance[today] || {};
     let marked = 0, present = 0;
     students.forEach(s => {
@@ -629,52 +705,52 @@
       else if (dayAtt[s.mobile] === 'A') { marked++; }
     });
     if (marked > 0) {
-      const pct = Math.round((present / marked) * 100);
-      document.getElementById('kpiAttPct').innerText = pct + '%';
+      document.getElementById('kpiAttPct').innerText = Math.round((present / marked) * 100) + '%';
       document.getElementById('kpiAttSub').innerText = `${present}/${marked} Present`;
     } else {
       document.getElementById('kpiAttPct').innerText = '--%';
       document.getElementById('kpiAttSub').innerText = 'Not marked yet';
     }
 
-    // Fees KPI
     let exp = 0, paid = 0;
-    students.forEach(s => { exp += Number(s.fee) || 0; paid += Number(s.paidFee) || 0; });
+    students.forEach(s => { exp += Number(s.fee) || 0; paid += getTotalPaidFromHistory(s); });
     document.getElementById('kpiFeePaid').innerText = '₹' + paid.toLocaleString('en-IN');
     document.getElementById('kpiFeePending').innerText = '₹' + Math.max(0, exp - paid).toLocaleString('en-IN') + ' Pending';
 
-    // Batch progress bars
     const counts = {};
     BATCHES.forEach(b => counts[b] = 0);
-    students.forEach(s => {
-      if (counts[s.classBatch] !== undefined) counts[s.classBatch]++;
-    });
+    students.forEach(s => { if (counts[s.classBatch] !== undefined) counts[s.classBatch]++; });
     const maxC = Math.max(1, ...Object.values(counts));
     document.getElementById('batchBars').innerHTML = BATCHES.map(b => {
       const c = counts[b];
       const w = total > 0 ? Math.round((c / maxC) * 100) : 0;
-      return `
-        <div class="batch-row">
-          <div class="batch-label"><span>${b}</span><span>${c} students</span></div>
-          <div class="batch-track"><div class="batch-fill" style="width:${w}%;"></div></div>
-        </div>
-      `;
+      return `<div class="batch-row"><div class="batch-label"><span>${b}</span><span>${c} students</span></div><div class="batch-track"><div class="batch-fill" style="width:${w}%;"></div></div></div>`;
     }).join('');
   }
 
   function renderStudents() {
     document.getElementById('stuCount').innerText = students.length;
-    document.getElementById('studentsList').innerHTML = students.map(s => `
+    document.getElementById('studentsList').innerHTML = students.map(s => {
+      const jd = getJoinDate(s);
+      return `
       <div class="item-box">
         <div class="item-top">
           <div>
             <strong>${s.name || '-'}</strong> <span class="badge badge-gray">${s.classBatch || '-'}</span>
-            <div class="meta">Father: ${s.father || '-'} • Mobile: ${s.mobile} • Fee: ₹${s.fee || 0}</div>
+            <div class="meta">
+              Father: ${s.father || '-'} • Mobile: ${s.mobile}<br/>
+              Address: ${s.address || '-'} • Fee: ₹${s.fee || 0}/month<br/>
+              <span class="badge badge-blue">Joining Date: ${fmtDate(jd)}</span>
+            </div>
           </div>
-          ${currentRole === 'admin' ? `<button class="btn-sm btn-outline-red" onclick="deleteStudent('${s.mobile}')">Delete</button>` : ''}
+          ${currentRole === 'admin' ? `
+          <div class="row">
+            <button class="btn-sm btn-gray" onclick="openEditModal('${s.mobile}')">Edit</button>
+            <button class="btn-sm btn-outline-red" onclick="deleteStudent('${s.mobile}')">Delete</button>
+          </div>` : ''}
         </div>
-      </div>
-    `).join('') || '<p class="meta">Abhi koi student added nahi hai.</p>';
+      </div>`;
+    }).join('') || '<p class="meta">Abhi koi student added nahi hai.</p>';
   }
 
   function renderAttendance() {
@@ -685,43 +761,54 @@
       const badge = st === 'P' ? '<span class="badge badge-green">Present</span>' : st === 'A' ? '<span class="badge badge-red">Absent</span>' : '<span class="badge badge-gray">Not Marked</span>';
       return `
         <div class="item-box">
-          <div class="item-top">
-            <div><strong>${s.name || '-'}</strong> (${s.classBatch || '-'}) ${badge}</div>
-          </div>
+          <div class="item-top"><div><strong>${s.name || '-'}</strong> (${s.classBatch || '-'}) ${badge}</div></div>
           <div class="row" style="margin-top:8px;">
             <button class="btn-sm ${st === 'P' ? 'btn-green' : 'btn-gray'}" style="flex:1;" onclick="markAtt('${s.mobile}','P')">Present</button>
             <button class="btn-sm ${st === 'A' ? 'btn-red' : 'btn-gray'}" style="flex:1;" onclick="markAtt('${s.mobile}','A')">Absent</button>
           </div>
-        </div>
-      `;
+        </div>`;
     }).join('') || '<p class="meta">Abhi koi student added nahi hai.</p>';
   }
 
   function renderFees() {
     let exp = 0, paidSum = 0;
+    const monthOptsHtml = MONTHS_OPTIONS.map(m => `<option value="${m}" ${m==='December 2026'?'selected':''}>${m}</option>`).join('');
     const html = students.map(s => {
       const fee = Number(s.fee) || 0;
-      const paid = Number(s.paidFee) || 0;
-      const pending = Math.max(0, fee - paid);
+      const paid = getTotalPaidFromHistory(s);
+      const hist = [...getFeeHistory(s)].reverse();
       exp += fee; paidSum += paid;
+      const jd = getJoinDate(s);
+
+      const histHtml = hist.length > 0 ? hist.map(h => `
+        <div class="hist-row">
+          <span><b>${h.month}</b> — <span style="color:#16a34a;font-weight:600;">₹${h.amount}</span> <span style="color:#64748b;">(${fmtDate(h.paidDate)})</span></span>
+          ${currentRole === 'admin' ? `<button class="link-sm" style="color:#ef4444;" onclick="deleteFeeEntry('${s.mobile}','${h.id}')">✕</button>` : ''}
+        </div>
+      `).join('') : '<p class="meta" style="font-size:12px;">Abhi koi fee payment history nahi hai.</p>';
+
       return `
         <div class="item-box">
           <div class="item-top">
             <div>
               <strong>${s.name || '-'}</strong> (${s.classBatch || '-'})
-              <span class="badge ${pending === 0 && fee > 0 ? 'badge-green' : 'badge-amber'}">${pending === 0 && fee > 0 ? 'Paid' : 'Pending'}</span>
-              <div class="meta">Total: <b>₹${fee}</b> • Jama: <b style="color:#16a34a;">₹${paid}</b> • Baki: <b style="color:#ef4444;">₹${pending}</b></div>
+              <div class="meta">Joining: <b>${fmtDate(jd)}</b> • Monthly Fee: <b>₹${fee}</b> • Total Jama: <b style="color:#16a34a;">₹${paid}</b></div>
             </div>
-            ${currentRole === 'admin' ? `<button class="btn-sm btn-gray" onclick="resetFee('${s.mobile}')">Reset</button>` : ''}
           </div>
           ${currentRole === 'admin' ? `
-          <div class="row" style="margin-top:8px;">
-            <input type="number" id="pay_${s.mobile}" placeholder="Amount (₹)" />
-            <button class="btn-sm btn-green" style="white-space:nowrap;padding:10px 12px;" onclick="payFee('${s.mobile}')">+ Fee Jama</button>
+          <div class="fee-form-grid">
+            <select id="fMonth_${s.mobile}">${monthOptsHtml}</select>
+            <input type="number" id="fAmt_${s.mobile}" placeholder="₹ Amount" value="${fee || ''}" />
+            <input type="date" id="fDate_${s.mobile}" value="${today}" />
+            <button class="btn-sm btn-green" style="white-space:nowrap;padding:9px 12px;" onclick="addFeePayment('${s.mobile}')">+ Jama Karein</button>
           </div>` : ''}
-        </div>
-      `;
+          <div class="history-box">
+            <div style="font-size:11px;font-weight:700;color:#475569;margin-bottom:4px;text-transform:uppercase;">Payment History (Month &amp; Date)</div>
+            ${histHtml}
+          </div>
+        </div>`;
     }).join('');
+
     document.getElementById('feeSumTotal').innerText = '₹' + exp.toLocaleString('en-IN');
     document.getElementById('feeSumPaid').innerText = '₹' + paidSum.toLocaleString('en-IN');
     document.getElementById('feeSumPending').innerText = '₹' + Math.max(0, exp - paidSum).toLocaleString('en-IN');
@@ -729,28 +816,42 @@
   }
 
   function renderStudentPortal(s) {
-    const fee = Number(s.fee) || 0, paid = Number(s.paidFee) || 0, pending = Math.max(0, fee - paid);
+    const jd = getJoinDate(s);
+    const fee = Number(s.fee) || 0;
+    const paid = getTotalPaidFromHistory(s);
+    const hist = [...getFeeHistory(s)].reverse();
+
     document.getElementById('stWelcome').innerText = `Namaste, ${s.name}`;
     document.getElementById('stSub').innerText = `Class: ${s.classBatch || '-'}`;
     document.getElementById('studentDetailsBox').innerHTML = `
       <p><b>Name:</b> ${s.name}</p>
       <p><b>Father's Name:</b> ${s.father || '-'}</p>
+      <p><b>Address:</b> ${s.address || '-'}</p>
       <p><b>Class / Batch:</b> ${s.classBatch || '-'}</p>
       <p><b>Mobile:</b> ${s.mobile}</p>
-      <p style="margin-top:6px;"><b>Fees:</b> Total ₹${fee} • Jama <b style="color:#16a34a;">₹${paid}</b> • Baki <b style="color:#ef4444;">₹${pending}</b></p>
+      <p><b>Joining Date:</b> <span class="badge badge-blue">${fmtDate(jd)}</span></p>
+      <p style="margin-top:6px;"><b>Monthly Fee:</b> ₹${fee} • <b>Total Jama:</b> <span style="color:#16a34a;font-weight:700;">₹${paid}</span></p>
     `;
+
+    document.getElementById('stFeeHistory').innerHTML = hist.length > 0 ? hist.map(h => `
+      <div class="hist-row">
+        <span><b>${h.month}</b></span>
+        <span><b style="color:#16a34a;">₹${h.amount}</b> • <span style="color:#64748b;">${fmtDate(h.paidDate)}</span></span>
+      </div>
+    `).join('') : '<p class="meta">Abhi koi fee payment record nahi hai.</p>';
+
     let p = 0, a = 0;
     const dates = Object.keys(attendance).sort().reverse();
-    const hist = dates.map(d => {
+    const attHtml = dates.map(d => {
       const st = attendance[d][s.mobile];
       if (!st) return '';
       if (st === 'P') p++; if (st === 'A') a++;
-      return `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f5f9;font-size:13px;"><span>${d}</span><span class="badge ${st==='P'?'badge-green':'badge-red'}">${st==='P'?'Present':'Absent'}</span></div>`;
+      return `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f5f9;font-size:13px;"><span>${fmtDate(d)}</span><span class="badge ${st==='P'?'badge-green':'badge-red'}">${st==='P'?'Present':'Absent'}</span></div>`;
     }).join('');
     document.getElementById('stPresent').innerText = p;
     document.getElementById('stAbsent').innerText = a;
     document.getElementById('stPercent').innerText = (p + a > 0 ? Math.round((p / (p + a)) * 100) : 0) + '%';
-    document.getElementById('stAttHistory').innerHTML = hist || '<p class="meta">Abhi koi attendance record nahi hai.</p>';
+    document.getElementById('stAttHistory').innerHTML = attHtml || '<p class="meta">Abhi koi attendance record nahi hai.</p>';
   }
 </script>
 </body>
