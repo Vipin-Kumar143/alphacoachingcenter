@@ -92,16 +92,20 @@
     .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .fee-row-inline { display: grid; grid-template-columns: 1fr 1.2fr auto; gap: 7px; margin-top: 9px; align-items: center; }
     .fee-row-inline input { margin-bottom: 0; padding: 8px 9px; font-size: 12.5px; }
-    .marks-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid #e2e8f0; font-size: 13px; gap: 8px; }
-    .marks-row:last-child { border-bottom: none; }
-    .marks-row input { width: 85px; margin-bottom: 0; padding: 6px 8px; text-align: center; }
+    .marks-card { border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; margin-bottom: 9px; background: #f8fafc; }
+    .marks-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .marks-top input { width: 85px; margin-bottom: 0; padding: 6px 8px; text-align: center; }
+    .copy-actions { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+    .copy-actions input[type="url"] { flex: 1; min-width: 140px; margin-bottom: 0; padding: 6px 8px; font-size: 11.5px; }
+    .file-label { display: inline-block; padding: 6px 10px; background: #dbeafe; color: #1d4ed8; border-radius: 7px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
     .history-box { margin-top: 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px; padding: 9px; }
-    .hist-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px solid #e2e8f0; font-size: 12px; gap: 8px; }
+    .hist-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px solid #e2e8f0; font-size: 12px; gap: 8px; flex-wrap: wrap; }
     .hist-row:last-child { border-bottom: none; }
 
     /* MODAL */
-    .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.5); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; overflow-y: auto; }
-    .modal { background: #fff; width: 100%; max-width: 440px; border-radius: 16px; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.2); max-height: 92vh; overflow-y: auto; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; overflow-y: auto; }
+    .modal { background: #fff; width: 100%; max-width: 480px; border-radius: 16px; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.25); max-height: 92vh; overflow-y: auto; }
+    .img-preview { width: 100%; border-radius: 10px; border: 1px solid #cbd5e1; margin-top: 8px; }
 
     /* STUDENT PORTAL */
     .st-wrap { max-width: 560px; margin: 0 auto; padding: 16px; }
@@ -296,7 +300,7 @@
       </div>
     </section>
 
-    <!-- FEES RECORD (MONTHLY VIEW) -->
+    <!-- FEES RECORD -->
     <section id="tab_fees" class="hidden">
       <div class="card">
         <div class="card-head">
@@ -315,11 +319,11 @@
       </div>
     </section>
 
-    <!-- TESTS TAB -->
+    <!-- TESTS -->
     <section id="tab_tests" class="hidden">
       <div class="card">
         <div class="card-head">
-          <h3>Tests &amp; Marks (<span id="testCount">0</span>)</h3>
+          <h3>Tests &amp; Answer Copies (<span id="testCount">0</span>)</h3>
           <button class="btn-sm btn-blue" onclick="openTestModal(null)">+ Create New Test</button>
         </div>
         <div id="testsList"></div>
@@ -346,10 +350,7 @@
 <!-- ADD STUDENT MODAL -->
 <div id="addModal" class="modal-bg hidden">
   <div class="modal">
-    <div class="card-head">
-      <h3>Add New Student</h3>
-      <button class="link-sm" style="color:#64748b;" onclick="closeAddModal()">Close ✕</button>
-    </div>
+    <div class="card-head"><h3>Add New Student</h3><button class="link-sm" style="color:#64748b;" onclick="closeAddModal()">Close ✕</button></div>
     <input type="text" id="sName" placeholder="Student Name" />
     <input type="tel" id="sMobile" placeholder="10-digit Mobile Number (same allowed)" maxlength="10" />
     <select id="sClass"></select>
@@ -365,10 +366,7 @@
 <!-- EDIT STUDENT MODAL -->
 <div id="editModal" class="modal-bg hidden">
   <div class="modal">
-    <div class="card-head">
-      <h3>Edit Student Details</h3>
-      <button class="link-sm" style="color:#64748b;" onclick="closeEditModal()">Close ✕</button>
-    </div>
+    <div class="card-head"><h3>Edit Student Details</h3><button class="link-sm" style="color:#64748b;" onclick="closeEditModal()">Close ✕</button></div>
     <input type="text" id="eName" placeholder="Student Name" />
     <input type="tel" id="eMobile" placeholder="10-digit Mobile Number" maxlength="10" />
     <select id="eClass"></select>
@@ -384,10 +382,7 @@
 <!-- TEACHER MODAL -->
 <div id="teacherModal" class="modal-bg hidden">
   <div class="modal">
-    <div class="card-head">
-      <h3 id="tchModalTitle">Add / Edit Teacher</h3>
-      <button class="link-sm" style="color:#64748b;" onclick="closeTeacherModal()">Close ✕</button>
-    </div>
+    <div class="card-head"><h3 id="tchModalTitle">Add / Edit Teacher</h3><button class="link-sm" style="color:#64748b;" onclick="closeTeacherModal()">Close ✕</button></div>
     <input type="text" id="tName" placeholder="Teacher Name" />
     <input type="text" id="tDesc" placeholder="Subjects / Batch" />
     <input type="text" id="tQual" placeholder="Qualification" />
@@ -397,13 +392,10 @@
   </div>
 </div>
 
-<!-- CREATE / EDIT TEST MODAL -->
+<!-- TEST MODAL -->
 <div id="testModal" class="modal-bg hidden">
   <div class="modal">
-    <div class="card-head">
-      <h3 id="testModalTitle">Create New Test</h3>
-      <button class="link-sm" style="color:#64748b;" onclick="closeTestModal()">Close ✕</button>
-    </div>
+    <div class="card-head"><h3 id="testModalTitle">Create New Test</h3><button class="link-sm" style="color:#64748b;" onclick="closeTestModal()">Close ✕</button></div>
     <input type="text" id="testName" placeholder="Test Name (e.g. Weekly Test 1)" />
     <input type="text" id="testSubject" placeholder="Subject (e.g. Science / Math)" />
     <select id="testClass"></select>
@@ -414,20 +406,25 @@
   </div>
 </div>
 
-<!-- ENTER MARKS MODAL -->
+<!-- ENTER MARKS & COPY PHOTO MODAL -->
 <div id="marksModal" class="modal-bg hidden">
   <div class="modal">
-    <div class="card-head">
-      <h3 id="marksModalTitle">Enter Test Marks</h3>
-      <button class="link-sm" style="color:#64748b;" onclick="closeMarksModal()">Close ✕</button>
-    </div>
+    <div class="card-head"><h3 id="marksModalTitle">Marks &amp; Copy Photo</h3><button class="link-sm" style="color:#64748b;" onclick="closeMarksModal()">Close ✕</button></div>
     <p id="marksModalSub" class="meta" style="margin-bottom:10px;"></p>
     <div id="marksStudentsBox"></div>
-    <button class="btn btn-green" style="margin-top:12px;" onclick="saveTestMarks()">Save All Marks</button>
+    <button class="btn btn-green" style="margin-top:12px;" onclick="saveTestMarks()">Save All Marks &amp; Copies</button>
   </div>
 </div>
 
-<!-- STUDENT PICKER (When 1 mobile has multiple students) -->
+<!-- PHOTO VIEWER MODAL -->
+<div id="photoModal" class="modal-bg hidden">
+  <div class="modal">
+    <div class="card-head"><h3 id="photoModalTitle">Answer Copy</h3><button class="link-sm" style="color:#64748b;" onclick="closePhotoModal()">Close ✕</button></div>
+    <img id="photoModalImg" class="img-preview" src="" alt="Test Copy" />
+  </div>
+</div>
+
+<!-- STUDENT PICKER -->
 <div id="studentPickerView" class="login-wrap hidden">
   <div class="login-card">
     <div class="logo-box">α</div>
@@ -441,28 +438,12 @@
 <!-- STUDENT PORTAL -->
 <div id="studentView" class="st-wrap hidden">
   <div class="st-header">
-    <div>
-      <h2 id="stWelcome" style="font-size:19px;">Namaste</h2>
-      <p id="stSub" style="font-size:12.5px;color:#cbd5e1;">Student Portal</p>
-    </div>
+    <div><h2 id="stWelcome" style="font-size:19px;">Namaste</h2><p id="stSub" style="font-size:12.5px;color:#cbd5e1;">Student Portal</p></div>
     <button class="btn-sm btn-red" onclick="logout()">Logout</button>
   </div>
-
-  <div class="card">
-    <div class="card-head"><h3>My Profile</h3></div>
-    <div id="studentDetailsBox" class="meta" style="font-size:13.5px;"></div>
-  </div>
-
-  <div class="card">
-    <div class="card-head"><h3>My Fee History</h3></div>
-    <div id="stFeeHistory"></div>
-  </div>
-
-  <div class="card">
-    <div class="card-head"><h3>My Test Results</h3></div>
-    <div id="stTestHistory"></div>
-  </div>
-
+  <div class="card"><div class="card-head"><h3>My Profile</h3></div><div id="studentDetailsBox" class="meta" style="font-size:13.5px;"></div></div>
+  <div class="card"><div class="card-head"><h3>My Fee History</h3></div><div id="stFeeHistory"></div></div>
+  <div class="card"><div class="card-head"><h3>My Test Results &amp; Answer Copies</h3></div><div id="stTestHistory"></div></div>
   <div class="card">
     <div class="card-head"><h3>My Attendance Summary</h3></div>
     <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:12px;">
@@ -472,14 +453,9 @@
     </div>
     <div id="stAttHistory"></div>
   </div>
-
-  <div class="card">
-    <div class="card-head"><h3>Our Teachers</h3></div>
-    <div id="stFacultyList"></div>
-  </div>
+  <div class="card"><div class="card-head"><h3>Our Teachers</h3></div><div id="stFacultyList"></div></div>
 </div>
 
-<!-- Firebase SDKs -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
@@ -497,22 +473,14 @@
   firebase.initializeApp(firebaseConfig);
   const db = firebase.firestore();
 
-  const CLASSES = [
-    "Class 1","Class 2","Class 3","Class 4","Class 5",
-    "Class 6","Class 7","Class 8","Class 9","Class 10",
-    "Class 11","Class 12","Special English 9-12"
-  ];
+  const CLASSES = ["Class 1","Class 2","Class 3","Class 4","Class 5","Class 6","Class 7","Class 8","Class 9","Class 10","Class 11","Class 12","Special English 9-12"];
   const DEFAULT_TEACHERS = [
     { id: "tch-kamaldeep", name: "Kamaldeep Ray", desc: "Special English Batch (Class 9-12)", qual: "B.Sc., M.Sc., B.Ed., CTET, UPTET", mobile: "", salary: "" },
     { id: "tch-sharad", name: "Sharad Kumar", desc: "All Subjects (Class 1-8)", qual: "B.Sc., B.T.C.", mobile: "", salary: "" },
     { id: "tch-vipin", name: "Vipin Kumar", desc: "Science & Math (Class 1-12)", qual: "B.Sc., B.Ed.", mobile: "", salary: "" }
   ];
-  const MONTHS_OPTIONS = [
-    "April 2026","May 2026","June 2026","July 2026","August 2026","September 2026",
-    "October 2026","November 2026","December 2026","January 2027","February 2027","March 2027"
-  ];
+  const MONTHS_OPTIONS = ["April 2026","May 2026","June 2026","July 2026","August 2026","September 2026","October 2026","November 2026","December 2026","January 2027","February 2027","March 2027"];
 
-  // Populate Class Dropdowns
   const classOptionsHtml = '<option value="">Select Class</option>' + CLASSES.map(c => `<option value="${c}">${c}</option>`).join('');
   document.getElementById('sClass').innerHTML = classOptionsHtml;
   document.getElementById('eClass').innerHTML = classOptionsHtml;
@@ -529,12 +497,8 @@
   let tests = JSON.parse(localStorage.getItem('alpha_tests') || '[]');
   let attendance = JSON.parse(localStorage.getItem('alpha_attendance') || '{}');
 
-  let currentRole = 'admin';
-  let activeStudentId = null;
-  let editStudentId = null;
-  let editTeacherId = null;
-  let editTestId = null;
-  let marksTestId = null;
+  let currentRole = 'admin', activeStudentId = null, editStudentId = null, editTeacherId = null, editTestId = null, marksTestId = null;
+  let tempCopyPhotos = {};
 
   const today = new Date().toISOString().split('T')[0];
   document.getElementById('attDate').value = today;
@@ -542,17 +506,41 @@
   document.getElementById('testDate').value = today;
   document.getElementById('liveDateText').innerText = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
-  function fmtDate(dStr) {
-    if (!dStr) return '-';
-    const d = new Date(dStr);
-    if (isNaN(d.getTime())) return dStr;
-    return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-  }
+  function fmtDate(dStr) { if (!dStr) return '-'; const d = new Date(dStr); return isNaN(d.getTime()) ? dStr : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); }
   function getJoinDate(s) { return s.joinDate || (s.createdAt ? new Date(s.createdAt).toISOString().split('T')[0] : ''); }
   function getFeeHistory(s) { return Array.isArray(s.feeHistory) ? s.feeHistory : []; }
-  function getAttKey(s) { return s.id || s.mobile; }
 
-  // Firestore Listeners
+  function openPhotoModal(title, src) {
+    document.getElementById('photoModalTitle').innerText = title || 'Answer Copy';
+    document.getElementById('photoModalImg').src = src;
+    document.getElementById('photoModal').classList.remove('hidden');
+  }
+  function closePhotoModal() { document.getElementById('photoModal').classList.add('hidden'); }
+
+  // Compress image to small JPEG dataURL so Firestore stays fast
+  function handleCopyFile(stuId, input) {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const maxW = 700;
+        const scale = Math.min(1, maxW / img.width);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        tempCopyPhotos[stuId] = canvas.toDataURL('image/jpeg', 0.55);
+        const lbl = document.getElementById('copyStatus_' + stuId);
+        if (lbl) lbl.innerText = '✅ Photo Ready';
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
   db.collection('config').doc('auth').onSnapshot(doc => {
     if (doc.exists) {
       const d = doc.data();
@@ -568,45 +556,27 @@
   });
 
   db.collection('students').onSnapshot(snap => {
-    const list = [];
-    snap.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
-    students = list;
-    localStorage.setItem('alpha_students', JSON.stringify(students));
-    refreshAll();
+    const list = []; snap.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
+    students = list; localStorage.setItem('alpha_students', JSON.stringify(students)); refreshAll();
   });
-
   db.collection('teachers').onSnapshot(snap => {
-    const list = [];
-    snap.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
-    teachers = list.length > 0 ? list : [...DEFAULT_TEACHERS];
-    refreshAll();
+    const list = []; snap.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
+    teachers = list.length > 0 ? list : [...DEFAULT_TEACHERS]; refreshAll();
   });
-
   db.collection('tests').onSnapshot(snap => {
-    const list = [];
-    snap.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
+    const list = []; snap.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
     list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-    tests = list;
-    localStorage.setItem('alpha_tests', JSON.stringify(tests));
-    refreshAll();
+    tests = list; localStorage.setItem('alpha_tests', JSON.stringify(tests)); refreshAll();
   });
-
   db.collection('attendance').onSnapshot(snap => {
-    const map = {};
-    snap.forEach(doc => { map[doc.id] = doc.data(); });
-    attendance = map;
-    localStorage.setItem('alpha_attendance', JSON.stringify(attendance));
-    refreshAll();
+    const map = {}; snap.forEach(doc => { map[doc.id] = doc.data(); });
+    attendance = map; localStorage.setItem('alpha_attendance', JSON.stringify(attendance)); refreshAll();
   });
 
   function refreshAll() {
     renderTeachers();
     if (!document.getElementById('staffView').classList.contains('hidden')) {
-      renderDashboard();
-      renderStudents();
-      renderAttendance();
-      renderFees();
-      renderTests();
+      renderDashboard(); renderStudents(); renderAttendance(); renderFees(); renderTests();
     }
     if (activeStudentId && !document.getElementById('studentView').classList.contains('hidden')) {
       const st = students.find(s => s.id === activeStudentId);
@@ -622,21 +592,14 @@
     document.getElementById('teacherLogin').classList.toggle('hidden', role !== 'teacher');
     document.getElementById('studentLogin').classList.toggle('hidden', role !== 'student');
   }
-
   function loginAdmin() {
-    const email = document.getElementById('adminEmail').value.trim();
-    const pass = document.getElementById('adminPass').value.trim();
-    if (email === 'drvipin2025@gmail.com' && pass === adminPassword) openStaff('admin');
+    if (document.getElementById('adminEmail').value.trim() === 'drvipin2025@gmail.com' && document.getElementById('adminPass').value.trim() === adminPassword) openStaff('admin');
     else alert('Galat Email ya Password!');
   }
-
   function loginTeacher() {
-    const id = document.getElementById('teacherId').value.trim().toLowerCase();
-    const pass = document.getElementById('teacherPass').value.trim();
-    if (id === teacherUser.toLowerCase() && pass === teacherPassword) openStaff('teacher');
+    if (document.getElementById('teacherId').value.trim().toLowerCase() === teacherUser.toLowerCase() && document.getElementById('teacherPass').value.trim() === teacherPassword) openStaff('teacher');
     else alert('Galat Teacher Username ya Password!');
   }
-
   function openStaff(role) {
     currentRole = role;
     document.getElementById('loginView').classList.add('hidden');
@@ -651,25 +614,21 @@
     document.getElementById('newTeacherUser').value = teacherUser;
     refreshAll();
   }
-
   function loginStudent() {
     const mobile = document.getElementById('studentMobileLogin').value.trim();
     const matched = students.filter(s => s.mobile === mobile);
     if (matched.length === 0) return alert('Yeh mobile number register nahi hai.');
-    if (matched.length === 1) {
-      openStudentPortal(matched[0].id);
-    } else {
+    if (matched.length === 1) openStudentPortal(matched[0].id);
+    else {
       document.getElementById('loginView').classList.add('hidden');
       document.getElementById('studentPickerView').classList.remove('hidden');
       document.getElementById('studentPickerList').innerHTML = matched.map(s => `
         <div class="item-box" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;" onclick="openStudentPortal('${s.id}')">
           <div><strong>${s.name}</strong><div class="meta">${s.classBatch || '-'}</div></div>
           <span class="badge badge-blue">Open →</span>
-        </div>
-      `).join('');
+        </div>`).join('');
     }
   }
-
   function openStudentPortal(id) {
     const st = students.find(s => s.id === id);
     if (!st) return;
@@ -680,7 +639,6 @@
     document.getElementById('studentView').classList.remove('hidden');
     renderStudentPortal(st);
   }
-
   function logout() {
     activeStudentId = null;
     document.getElementById('staffView').classList.add('hidden');
@@ -691,103 +649,61 @@
     document.getElementById('teacherPass').value = '';
   }
 
-  const TITLES = {
-    dashboard: 'Dashboard Overview',
-    students: 'Students (छात्र)',
-    teachers: 'Teachers (शिक्षक)',
-    attendance: 'Attendance (उपस्थिति)',
-    fees: 'Fees Record (Monthly)',
-    tests: 'Tests & Marks (टेस्ट)',
-    settings: 'Settings'
-  };
-
+  const TITLES = { dashboard:'Dashboard Overview', students:'Students (छात्र)', teachers:'Teachers (शिक्षक)', attendance:'Attendance (उपस्थिति)', fees:'Fees Record (Monthly)', tests:'Tests & Answer Copies', settings:'Settings' };
   function switchNav(tab, btn) {
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     Object.keys(TITLES).forEach(k => document.getElementById('tab_' + k).classList.toggle('hidden', k !== tab));
     document.getElementById('pageTitle').innerText = TITLES[tab];
   }
+  function goNav(tab) { const btn = document.querySelector(`.nav-btn[data-tab="${tab}"]`); if (btn) switchNav(tab, btn); }
 
-  function goNav(tab) {
-    const btn = document.querySelector(`.nav-btn[data-tab="${tab}"]`);
-    if (btn) switchNav(tab, btn);
-  }
-
-  // TEACHER CRUD
+  // TEACHERS
   function openTeacherModal(id) {
     editTeacherId = id;
-    if (id) {
-      const t = teachers.find(x => x.id === id);
-      if (!t) return;
-      document.getElementById('tchModalTitle').innerText = 'Edit Teacher Details';
-      document.getElementById('tName').value = t.name || '';
-      document.getElementById('tDesc').value = t.desc || t.subject || '';
-      document.getElementById('tQual').value = t.qual || t.qualification || '';
-      document.getElementById('tMobile').value = t.mobile || '';
-      document.getElementById('tSalary').value = t.salary || '';
-    } else {
-      document.getElementById('tchModalTitle').innerText = 'Add New Teacher';
-      document.getElementById('tName').value = '';
-      document.getElementById('tDesc').value = '';
-      document.getElementById('tQual').value = '';
-      document.getElementById('tMobile').value = '';
-      document.getElementById('tSalary').value = '';
-    }
+    const t = id ? teachers.find(x => x.id === id) : null;
+    document.getElementById('tchModalTitle').innerText = t ? 'Edit Teacher Details' : 'Add New Teacher';
+    document.getElementById('tName').value = t ? (t.name || '') : '';
+    document.getElementById('tDesc').value = t ? (t.desc || t.subject || '') : '';
+    document.getElementById('tQual').value = t ? (t.qual || t.qualification || '') : '';
+    document.getElementById('tMobile').value = t ? (t.mobile || '') : '';
+    document.getElementById('tSalary').value = t ? (t.salary || '') : '';
     document.getElementById('teacherModal').classList.remove('hidden');
   }
   function closeTeacherModal() { document.getElementById('teacherModal').classList.add('hidden'); editTeacherId = null; }
-
   async function saveTeacher() {
     const name = document.getElementById('tName').value.trim();
-    const desc = document.getElementById('tDesc').value.trim();
-    const qual = document.getElementById('tQual').value.trim();
-    const mobile = document.getElementById('tMobile').value.trim();
-    const salary = document.getElementById('tSalary').value.trim();
     if (!name) return alert('Teacher Name zaroor daalein.');
     const docId = editTeacherId || ('tch-' + Date.now());
-    await db.collection('teachers').doc(docId).set({ id: docId, name, desc, qual, mobile, salary }, { merge: true });
+    await db.collection('teachers').doc(docId).set({
+      id: docId, name, desc: document.getElementById('tDesc').value.trim(),
+      qual: document.getElementById('tQual').value.trim(),
+      mobile: document.getElementById('tMobile').value.trim(),
+      salary: document.getElementById('tSalary').value.trim()
+    }, { merge: true });
     closeTeacherModal();
   }
-
-  async function deleteTeacher(id) {
-    if (confirm('Is teacher ko delete karein?')) await db.collection('teachers').doc(id).delete();
-  }
-
+  async function deleteTeacher(id) { if (confirm('Is teacher ko delete karein?')) await db.collection('teachers').doc(id).delete(); }
   function renderTeachers() {
     document.getElementById('kpiTotalTeachers').innerText = teachers.length;
     document.getElementById('tchCount').innerText = teachers.length;
-    const simpleHtml = teachers.map(t => `
-      <div class="faculty-item">
-        <div class="faculty-left">
-          <div class="avatar">${(t.name || 'T').charAt(0).toUpperCase()}</div>
-          <div><h4>${t.name}</h4><p>${t.desc || t.subject || '-'}</p><p style="font-size:11px;color:#2563eb;">${t.qual || t.qualification || '-'}</p></div>
-        </div>
-      </div>`).join('');
+    const simpleHtml = teachers.map(t => `<div class="faculty-item"><div class="faculty-left"><div class="avatar">${(t.name||'T').charAt(0).toUpperCase()}</div><div><h4>${t.name}</h4><p>${t.desc||t.subject||'-'}</p><p style="font-size:11px;color:#2563eb;">${t.qual||t.qualification||'-'}</p></div></div></div>`).join('');
     document.getElementById('dashFacultyList').innerHTML = simpleHtml;
     document.getElementById('stFacultyList').innerHTML = simpleHtml;
-
     document.getElementById('teachersTabList').innerHTML = teachers.map(t => `
-      <div class="faculty-item">
-        <div class="faculty-left">
-          <div class="avatar">${(t.name || 'T').charAt(0).toUpperCase()}</div>
-          <div>
-            <h4>${t.name}</h4>
-            <p>${t.desc || t.subject || '-'}</p>
-            <p style="font-size:11px;color:#2563eb;">${t.qual || t.qualification || '-'}</p>
-            ${t.mobile || t.salary ? `<p style="font-size:11px;color:#475569;">${t.mobile ? 'Mobile: ' + t.mobile : ''} ${t.salary ? '• Salary: ₹' + t.salary : ''}</p>` : ''}
-          </div>
-        </div>
-        ${currentRole === 'admin' ? `<div class="row"><button class="btn-sm btn-gray" onclick="openTeacherModal('${t.id}')">Edit</button><button class="btn-sm btn-outline-red" onclick="deleteTeacher('${t.id}')">Delete</button></div>` : ''}
+      <div class="faculty-item"><div class="faculty-left"><div class="avatar">${(t.name||'T').charAt(0).toUpperCase()}</div><div>
+        <h4>${t.name}</h4><p>${t.desc||t.subject||'-'}</p><p style="font-size:11px;color:#2563eb;">${t.qual||t.qualification||'-'}</p>
+        ${t.mobile||t.salary?`<p style="font-size:11px;color:#475569;">${t.mobile?'Mobile: '+t.mobile:''} ${t.salary?'• Salary: ₹'+t.salary:''}</p>`:''}
+      </div></div>
+      ${currentRole==='admin'?`<div class="row"><button class="btn-sm btn-gray" onclick="openTeacherModal('${t.id}')">Edit</button><button class="btn-sm btn-outline-red" onclick="deleteTeacher('${t.id}')">Delete</button></div>`:''}
       </div>`).join('');
   }
 
-  // STUDENT CRUD (MULTIPLE STUDENTS PER MOBILE ALLOWED!)
+  // STUDENTS
   function openAddModal() { document.getElementById('addModal').classList.remove('hidden'); }
   function closeAddModal() { document.getElementById('addModal').classList.add('hidden'); }
-
   function openEditModal(id) {
-    const s = students.find(x => x.id === id);
-    if (!s) return;
+    const s = students.find(x => x.id === id); if (!s) return;
     editStudentId = id;
     document.getElementById('eName').value = s.name || '';
     document.getElementById('eMobile').value = s.mobile || '';
@@ -799,164 +715,137 @@
     document.getElementById('editModal').classList.remove('hidden');
   }
   function closeEditModal() { document.getElementById('editModal').classList.add('hidden'); editStudentId = null; }
-
   async function saveEditStudent() {
     if (!editStudentId) return;
-    const name = document.getElementById('eName').value.trim();
-    const mobile = document.getElementById('eMobile').value.trim();
-    const classBatch = document.getElementById('eClass').value;
-    const father = document.getElementById('eFather').value.trim();
-    const address = document.getElementById('eAddress').value.trim();
-    const fee = Number(document.getElementById('eFee').value) || 0;
-    const joinDate = document.getElementById('eJoinDate').value || today;
+    const name = document.getElementById('eName').value.trim(), mobile = document.getElementById('eMobile').value.trim(), classBatch = document.getElementById('eClass').value;
     if (!name || mobile.length !== 10 || !classBatch) return alert('Name, 10-digit Mobile aur Class select karein.');
-    await db.collection('students').doc(editStudentId).set({ name, mobile, classBatch, father, address, fee, joinDate }, { merge: true });
+    await db.collection('students').doc(editStudentId).set({
+      name, mobile, classBatch, father: document.getElementById('eFather').value.trim(),
+      address: document.getElementById('eAddress').value.trim(), fee: Number(document.getElementById('eFee').value) || 0,
+      joinDate: document.getElementById('eJoinDate').value || today
+    }, { merge: true });
     closeEditModal();
   }
-
   async function addStudent() {
-    const name = document.getElementById('sName').value.trim();
-    const mobile = document.getElementById('sMobile').value.trim();
-    const classBatch = document.getElementById('sClass').value;
-    const father = document.getElementById('sFather').value.trim();
-    const address = document.getElementById('sAddress').value.trim();
-    const fee = Number(document.getElementById('sFee').value.trim()) || 0;
-    const joinDate = document.getElementById('sJoinDate').value || today;
+    const name = document.getElementById('sName').value.trim(), mobile = document.getElementById('sMobile').value.trim(), classBatch = document.getElementById('sClass').value;
     if (!name || mobile.length !== 10 || !classBatch) return alert('Name, 10-digit Mobile aur Class bharein.');
     const docId = 'stu-' + Date.now();
     await db.collection('students').doc(docId).set({
-      id: docId, name, mobile, classBatch, father, address, fee, joinDate, feeHistory: [], createdAt: Date.now()
+      id: docId, name, mobile, classBatch, father: document.getElementById('sFather').value.trim(),
+      address: document.getElementById('sAddress').value.trim(), fee: Number(document.getElementById('sFee').value.trim()) || 0,
+      joinDate: document.getElementById('sJoinDate').value || today, feeHistory: [], createdAt: Date.now()
     });
-    document.getElementById('sName').value = '';
-    document.getElementById('sMobile').value = '';
-    document.getElementById('sClass').value = '';
-    document.getElementById('sFather').value = '';
-    document.getElementById('sAddress').value = '';
-    document.getElementById('sFee').value = '';
+    ['sName','sMobile','sClass','sFather','sAddress','sFee'].forEach(id => document.getElementById(id).value = '');
     closeAddModal();
   }
+  async function deleteStudent(id) { if (confirm('Is student ko delete karein?')) await db.collection('students').doc(id).delete(); }
+  async function markAtt(id, status) { await db.collection('attendance').doc(document.getElementById('attDate').value).set({ [id]: status }, { merge: true }); }
 
-  async function deleteStudent(id) {
-    if (confirm('Is student ko delete karein?')) await db.collection('students').doc(id).delete();
-  }
-
-  async function markAtt(id, status) {
-    const date = document.getElementById('attDate').value;
-    await db.collection('attendance').doc(date).set({ [id]: status }, { merge: true });
-  }
-
-  // MONTHLY FEES
+  // FEES
   async function payMonthlyFee(id) {
-    const month = document.getElementById('feeViewMonth').value;
-    const amount = Number(document.getElementById('fAmt_' + id).value);
-    const paidDate = document.getElementById('fDate_' + id).value || today;
+    const month = document.getElementById('feeViewMonth').value, amount = Number(document.getElementById('fAmt_' + id).value), paidDate = document.getElementById('fDate_' + id).value || today;
     if (!amount || amount <= 0) return alert('Sahi Amount (₹) daalein.');
-    const s = students.find(x => x.id === id);
-    if (!s) return;
+    const s = students.find(x => x.id === id); if (!s) return;
     const hist = [...getFeeHistory(s), { id: Date.now().toString(), month, amount, paidDate }];
     await db.collection('students').doc(id).set({ feeHistory: hist, lastPaidDate: paidDate }, { merge: true });
   }
-
   async function deleteFeeEntry(id, entryId) {
     if (!confirm('Is fee entry ko delete karein?')) return;
-    const s = students.find(x => x.id === id);
-    if (!s) return;
-    const hist = getFeeHistory(s).filter(h => h.id !== entryId);
-    await db.collection('students').doc(id).set({ feeHistory: hist }, { merge: true });
+    const s = students.find(x => x.id === id); if (!s) return;
+    await db.collection('students').doc(id).set({ feeHistory: getFeeHistory(s).filter(h => h.id !== entryId) }, { merge: true });
   }
 
-  // TESTS CRUD & MARKS
+  // TESTS & ANSWER COPIES
   function openTestModal(id) {
     editTestId = id;
-    if (id) {
-      const t = tests.find(x => x.id === id);
-      if (!t) return;
-      document.getElementById('testModalTitle').innerText = 'Edit Test';
-      document.getElementById('testName').value = t.name || '';
-      document.getElementById('testSubject').value = t.subject || '';
-      document.getElementById('testClass').value = t.classBatch || 'ALL';
-      document.getElementById('testMaxMarks').value = t.maxMarks || '';
-      document.getElementById('testDate').value = t.date || today;
-    } else {
-      document.getElementById('testModalTitle').innerText = 'Create New Test';
-      document.getElementById('testName').value = '';
-      document.getElementById('testSubject').value = '';
-      document.getElementById('testClass').value = 'ALL';
-      document.getElementById('testMaxMarks').value = '';
-      document.getElementById('testDate').value = today;
-    }
+    const t = id ? tests.find(x => x.id === id) : null;
+    document.getElementById('testModalTitle').innerText = t ? 'Edit Test' : 'Create New Test';
+    document.getElementById('testName').value = t ? (t.name || '') : '';
+    document.getElementById('testSubject').value = t ? (t.subject || '') : '';
+    document.getElementById('testClass').value = t ? (t.classBatch || 'ALL') : 'ALL';
+    document.getElementById('testMaxMarks').value = t ? (t.maxMarks || '') : '';
+    document.getElementById('testDate').value = t ? (t.date || today) : today;
     document.getElementById('testModal').classList.remove('hidden');
   }
   function closeTestModal() { document.getElementById('testModal').classList.add('hidden'); editTestId = null; }
-
   async function saveTest() {
     const name = document.getElementById('testName').value.trim();
-    const subject = document.getElementById('testSubject').value.trim();
-    const classBatch = document.getElementById('testClass').value;
-    const maxMarks = Number(document.getElementById('testMaxMarks').value) || 100;
-    const date = document.getElementById('testDate').value || today;
     if (!name) return alert('Test Name zaroor likhein.');
     const docId = editTestId || ('tst-' + Date.now());
-    const existing = editTestId ? tests.find(x => x.id === editTestId) : null;
+    const ex = editTestId ? tests.find(x => x.id === editTestId) : null;
     await db.collection('tests').doc(docId).set({
-      id: docId, name, subject, classBatch, maxMarks, date,
-      marks: existing && existing.marks ? existing.marks : {},
-      createdAt: existing && existing.createdAt ? existing.createdAt : Date.now()
+      id: docId, name, subject: document.getElementById('testSubject').value.trim(),
+      classBatch: document.getElementById('testClass').value, maxMarks: Number(document.getElementById('testMaxMarks').value) || 100,
+      date: document.getElementById('testDate').value || today,
+      marks: ex && ex.marks ? ex.marks : {}, copies: ex && ex.copies ? ex.copies : {},
+      createdAt: ex && ex.createdAt ? ex.createdAt : Date.now()
     }, { merge: true });
     closeTestModal();
   }
-
-  async function deleteTest(id) {
-    if (confirm('Is test ko delete karein?')) await db.collection('tests').doc(id).delete();
-  }
+  async function deleteTest(id) { if (confirm('Is test ko delete karein?')) await db.collection('tests').doc(id).delete(); }
 
   function openMarksModal(testId) {
-    const t = tests.find(x => x.id === testId);
-    if (!t) return;
+    const t = tests.find(x => x.id === testId); if (!t) return;
     marksTestId = testId;
-    document.getElementById('marksModalTitle').innerText = `Marks: ${t.name}`;
+    tempCopyPhotos = { ...(t.copies || {}) };
+    document.getElementById('marksModalTitle').innerText = `Marks & Copies: ${t.name}`;
     document.getElementById('marksModalSub').innerText = `${t.subject || '-'} • ${t.classBatch} • Max Marks: ${t.maxMarks}`;
     const list = t.classBatch === 'ALL' ? students : students.filter(s => s.classBatch === t.classBatch);
     const marksMap = t.marks || {};
-    document.getElementById('marksStudentsBox').innerHTML = list.map(s => `
-      <div class="marks-row">
-        <span><b>${s.name}</b> <span style="color:#64748b;font-size:11.5px;">(${s.classBatch})</span></span>
-        <input type="number" id="mk_${s.id}" value="${marksMap[s.id] !== undefined ? marksMap[s.id] : ''}" placeholder="0 - ${t.maxMarks}" />
-      </div>
-    `).join('') || '<p class="meta">Is class mein koi student nahi hai.</p>';
+    document.getElementById('marksStudentsBox').innerHTML = list.map(s => {
+      const existingCopy = tempCopyPhotos[s.id] || '';
+      const isDataUrl = existingCopy.startsWith('data:');
+      return `
+      <div class="marks-card">
+        <div class="marks-top">
+          <span><b>${s.name}</b> <span style="color:#64748b;font-size:11.5px;">(${s.classBatch})</span></span>
+          <input type="number" id="mk_${s.id}" value="${marksMap[s.id] !== undefined ? marksMap[s.id] : ''}" placeholder="0-${t.maxMarks}" />
+        </div>
+        <div class="copy-actions">
+          <label class="file-label">📷 Upload Copy
+            <input type="file" accept="image/*" style="display:none;" onchange="handleCopyFile('${s.id}', this)" />
+          </label>
+          <input type="url" id="lnk_${s.id}" value="${!isDataUrl ? existingCopy : ''}" placeholder="ya Drive Photo Link" />
+          <span id="copyStatus_${s.id}" style="font-size:11px;color:#16a34a;font-weight:600;">${existingCopy ? '✅ Saved' : ''}</span>
+        </div>
+      </div>`;
+    }).join('') || '<p class="meta">Is class mein koi student nahi hai.</p>';
     document.getElementById('marksModal').classList.remove('hidden');
   }
   function closeMarksModal() { document.getElementById('marksModal').classList.add('hidden'); marksTestId = null; }
 
   async function saveTestMarks() {
     if (!marksTestId) return;
-    const t = tests.find(x => x.id === marksTestId);
-    if (!t) return;
+    const t = tests.find(x => x.id === marksTestId); if (!t) return;
     const list = t.classBatch === 'ALL' ? students : students.filter(s => s.classBatch === t.classBatch);
     const newMarks = { ...(t.marks || {}) };
+    const newCopies = { ...(t.copies || {}) };
     list.forEach(s => {
       const val = document.getElementById('mk_' + s.id)?.value;
       if (val !== '' && val !== undefined) newMarks[s.id] = Number(val);
+      const lnk = document.getElementById('lnk_' + s.id)?.value.trim();
+      if (lnk) newCopies[s.id] = lnk;
+      else if (tempCopyPhotos[s.id]) newCopies[s.id] = tempCopyPhotos[s.id];
     });
-    await db.collection('tests').doc(marksTestId).set({ marks: newMarks }, { merge: true });
-    closeMarksModal();
+    try {
+      await db.collection('tests').doc(marksTestId).set({ marks: newMarks, copies: newCopies }, { merge: true });
+      closeMarksModal();
+    } catch (e) {
+      alert('Photo size bahut badi ho gayi hai! Kripya kam photos upload karein ya Drive Link paste karein.');
+    }
   }
 
-  // PASSWORDS
   async function updateAdminPass() {
     const np = document.getElementById('newAdminPass').value.trim();
     if (np.length < 4) return alert('Kam se kam 4 characters ka password rakhein.');
     await db.collection('config').doc('auth').set({ adminPassword: np }, { merge: true });
-    alert('Admin Password update ho gaya!');
-    document.getElementById('newAdminPass').value = '';
+    alert('Admin Password update ho gaya!'); document.getElementById('newAdminPass').value = '';
   }
   async function updateTeacherCreds() {
-    const nu = document.getElementById('newTeacherUser').value.trim();
-    const np = document.getElementById('newTeacherPass').value.trim();
+    const nu = document.getElementById('newTeacherUser').value.trim(), np = document.getElementById('newTeacherPass').value.trim();
     if (!nu || np.length < 4) return alert('Username aur 4+ char password daalein.');
     await db.collection('config').doc('auth').set({ teacherUser: nu, teacherPassword: np }, { merge: true });
-    alert('Teacher login update ho gaya!');
-    document.getElementById('newTeacherPass').value = '';
+    alert('Teacher login update ho gaya!'); document.getElementById('newTeacherPass').value = '';
   }
 
   // RENDERS
@@ -965,184 +854,72 @@
     document.getElementById('kpiTotalStudents').innerText = total;
     document.getElementById('kpiActiveStudents').innerText = total + ' Active';
     document.getElementById('kpiTotalTests').innerText = tests.length;
-
     const dayAtt = attendance[today] || {};
     let marked = 0, present = 0;
-    students.forEach(s => {
-      const st = dayAtt[s.id] || dayAtt[s.mobile];
-      if (st === 'P') { marked++; present++; }
-      else if (st === 'A') { marked++; }
-    });
-    if (marked > 0) {
-      document.getElementById('kpiAttPct').innerText = Math.round((present / marked) * 100) + '%';
-      document.getElementById('kpiAttSub').innerText = `${present}/${marked} Present`;
-    } else {
-      document.getElementById('kpiAttPct').innerText = '--%';
-      document.getElementById('kpiAttSub').innerText = 'Not marked yet';
-    }
-
-    const counts = {};
-    CLASSES.forEach(c => counts[c] = 0);
-    students.forEach(s => {
-      if (counts[s.classBatch] !== undefined) counts[s.classBatch]++;
-      else counts[s.classBatch] = 1;
-    });
+    students.forEach(s => { const st = dayAtt[s.id] || dayAtt[s.mobile]; if (st === 'P') { marked++; present++; } else if (st === 'A') { marked++; } });
+    document.getElementById('kpiAttPct').innerText = marked > 0 ? Math.round((present / marked) * 100) + '%' : '--%';
+    document.getElementById('kpiAttSub').innerText = marked > 0 ? `${present}/${marked} Present` : 'Not marked yet';
+    const counts = {}; CLASSES.forEach(c => counts[c] = 0);
+    students.forEach(s => { if (counts[s.classBatch] !== undefined) counts[s.classBatch]++; else counts[s.classBatch] = 1; });
     const maxC = Math.max(1, ...Object.values(counts));
-    document.getElementById('batchBars').innerHTML = Object.keys(counts).filter(k => CLASSES.includes(k) || counts[k] > 0).map(b => {
-      const c = counts[b];
-      const w = total > 0 ? Math.round((c / maxC) * 100) : 0;
-      return `<div class="batch-row"><div class="batch-label"><span>${b}</span><span>${c} students</span></div><div class="batch-track"><div class="batch-fill" style="width:${w}%;"></div></div></div>`;
-    }).join('');
+    document.getElementById('batchBars').innerHTML = Object.keys(counts).filter(k => CLASSES.includes(k) || counts[k] > 0).map(b => `<div class="batch-row"><div class="batch-label"><span>${b}</span><span>${counts[b]} students</span></div><div class="batch-track"><div class="batch-fill" style="width:${total>0?Math.round((counts[b]/maxC)*100):0}%;"></div></div></div>`).join('');
   }
-
   function renderStudents() {
     const filter = document.getElementById('filterStuClass').value;
     const list = filter === 'ALL' ? students : students.filter(s => s.classBatch === filter);
     document.getElementById('stuCount').innerText = list.length;
-    document.getElementById('studentsList').innerHTML = list.map(s => `
-      <div class="item-box">
-        <div class="item-top">
-          <div>
-            <strong>${s.name || '-'}</strong> <span class="badge badge-gray">${s.classBatch || '-'}</span>
-            <div class="meta">
-              Father: ${s.father || '-'} • Mobile: ${s.mobile}<br/>
-              Address: ${s.address || '-'} • Fee: ₹${s.fee || 0}/month<br/>
-              <span class="badge badge-blue">Joining: ${fmtDate(getJoinDate(s))}</span>
-            </div>
-          </div>
-          ${currentRole === 'admin' ? `
-          <div class="row">
-            <button class="btn-sm btn-gray" onclick="openEditModal('${s.id}')">Edit</button>
-            <button class="btn-sm btn-outline-red" onclick="deleteStudent('${s.id}')">Delete</button>
-          </div>` : ''}
-        </div>
-      </div>`).join('') || '<p class="meta">Is class mein koi student nahi hai.</p>';
+    document.getElementById('studentsList').innerHTML = list.map(s => `<div class="item-box"><div class="item-top"><div><strong>${s.name||'-'}</strong> <span class="badge badge-gray">${s.classBatch||'-'}</span><div class="meta">Father: ${s.father||'-'} • Mobile: ${s.mobile}<br/>Address: ${s.address||'-'} • Fee: ₹${s.fee||0}/month<br/><span class="badge badge-blue">Joining: ${fmtDate(getJoinDate(s))}</span></div></div>${currentRole==='admin'?`<div class="row"><button class="btn-sm btn-gray" onclick="openEditModal('${s.id}')">Edit</button><button class="btn-sm btn-outline-red" onclick="deleteStudent('${s.id}')">Delete</button></div>`:''}</div></div>`).join('') || '<p class="meta">Is class mein koi student nahi hai.</p>';
   }
-
   function renderAttendance() {
-    const date = document.getElementById('attDate').value;
-    const filter = document.getElementById('filterAttClass').value;
+    const date = document.getElementById('attDate').value, filter = document.getElementById('filterAttClass').value;
     const list = filter === 'ALL' ? students : students.filter(s => s.classBatch === filter);
     const dayAtt = attendance[date] || {};
     document.getElementById('attendanceList').innerHTML = list.map(s => {
       const st = dayAtt[s.id] || dayAtt[s.mobile];
-      const badge = st === 'P' ? '<span class="badge badge-green">Present</span>' : st === 'A' ? '<span class="badge badge-red">Absent</span>' : '<span class="badge badge-gray">Not Marked</span>';
-      return `
-        <div class="item-box">
-          <div class="item-top"><div><strong>${s.name || '-'}</strong> (${s.classBatch || '-'}) ${badge}</div></div>
-          <div class="row" style="margin-top:8px;">
-            <button class="btn-sm ${st === 'P' ? 'btn-green' : 'btn-gray'}" style="flex:1;" onclick="markAtt('${s.id}','P')">Present</button>
-            <button class="btn-sm ${st === 'A' ? 'btn-red' : 'btn-gray'}" style="flex:1;" onclick="markAtt('${s.id}','A')">Absent</button>
-          </div>
-        </div>`;
+      const badge = st==='P'?'<span class="badge badge-green">Present</span>':st==='A'?'<span class="badge badge-red">Absent</span>':'<span class="badge badge-gray">Not Marked</span>';
+      return `<div class="item-box"><div class="item-top"><div><strong>${s.name||'-'}</strong> (${s.classBatch||'-'}) ${badge}</div></div><div class="row" style="margin-top:8px;"><button class="btn-sm ${st==='P'?'btn-green':'btn-gray'}" style="flex:1;" onclick="markAtt('${s.id}','P')">Present</button><button class="btn-sm ${st==='A'?'btn-red':'btn-gray'}" style="flex:1;" onclick="markAtt('${s.id}','A')">Absent</button></div></div>`;
     }).join('') || '<p class="meta">Koi student nahi mila.</p>';
   }
-
   function renderFees() {
-    const selMonth = document.getElementById('feeViewMonth').value;
-    let totalExp = 0, totalPaid = 0;
-
+    const selMonth = document.getElementById('feeViewMonth').value; let totalExp = 0, totalPaid = 0;
     const html = students.map(s => {
-      const fee = Number(s.fee) || 0;
-      totalExp += fee;
+      const fee = Number(s.fee) || 0; totalExp += fee;
       const monthEntries = getFeeHistory(s).filter(h => h.month === selMonth);
-      const paidThisMonth = monthEntries.reduce((sum, h) => sum + (Number(h.amount) || 0), 0);
-      totalPaid += paidThisMonth;
-      const pendingThisMonth = Math.max(0, fee - paidThisMonth);
-      const statusBadge = paidThisMonth >= fee && fee > 0
-        ? '<span class="badge badge-green">Paid</span>'
-        : paidThisMonth > 0
-        ? '<span class="badge badge-blue">Partial</span>'
-        : '<span class="badge badge-amber">Pending</span>';
-
-      const entriesHtml = monthEntries.map(h => `
-        <div class="hist-row">
-          <span>Jama: <b style="color:#16a34a;">₹${h.amount}</b> (${fmtDate(h.paidDate)})</span>
-          ${currentRole === 'admin' ? `<button class="link-sm" style="color:#ef4444;" onclick="deleteFeeEntry('${s.id}','${h.id}')">✕</button>` : ''}
-        </div>
-      `).join('');
-
-      return `
-        <div class="item-box">
-          <div class="item-top">
-            <div>
-              <strong>${s.name || '-'}</strong> <span class="badge badge-gray">${s.classBatch || '-'}</span> ${statusBadge}
-              <div class="meta">Monthly Fee: <b>₹${fee}</b> • ${selMonth} Jama: <b style="color:#16a34a;">₹${paidThisMonth}</b> • Baki: <b style="color:#ef4444;">₹${pendingThisMonth}</b></div>
-            </div>
-          </div>
-          ${currentRole === 'admin' ? `
-          <div class="fee-row-inline">
-            <input type="number" id="fAmt_${s.id}" value="${pendingThisMonth > 0 ? pendingThisMonth : fee}" placeholder="₹ Amount" />
-            <input type="date" id="fDate_${s.id}" value="${today}" />
-            <button class="btn-sm btn-green" style="white-space:nowrap;padding:9px 12px;" onclick="payMonthlyFee('${s.id}')">+ Fee Jama</button>
-          </div>` : ''}
-          ${entriesHtml ? `<div class="history-box">${entriesHtml}</div>` : ''}
-        </div>`;
+      const paid = monthEntries.reduce((sum, h) => sum + (Number(h.amount) || 0), 0); totalPaid += paid;
+      const pending = Math.max(0, fee - paid);
+      const badge = paid >= fee && fee > 0 ? '<span class="badge badge-green">Paid</span>' : paid > 0 ? '<span class="badge badge-blue">Partial</span>' : '<span class="badge badge-amber">Pending</span>';
+      const eHtml = monthEntries.map(h => `<div class="hist-row"><span>Jama: <b style="color:#16a34a;">₹${h.amount}</b> (${fmtDate(h.paidDate)})</span>${currentRole==='admin'?`<button class="link-sm" style="color:#ef4444;" onclick="deleteFeeEntry('${s.id}','${h.id}')">✕</button>`:''}</div>`).join('');
+      return `<div class="item-box"><div class="item-top"><div><strong>${s.name||'-'}</strong> <span class="badge badge-gray">${s.classBatch||'-'}</span> ${badge}<div class="meta">Monthly Fee: <b>₹${fee}</b> • ${selMonth} Jama: <b style="color:#16a34a;">₹${paid}</b> • Baki: <b style="color:#ef4444;">₹${pending}</b></div></div></div>${currentRole==='admin'?`<div class="fee-row-inline"><input type="number" id="fAmt_${s.id}" value="${pending>0?pending:fee}" /><input type="date" id="fDate_${s.id}" value="${today}" /><button class="btn-sm btn-green" style="white-space:nowrap;padding:9px 12px;" onclick="payMonthlyFee('${s.id}')">+ Fee Jama</button></div>`:''}${eHtml?`<div class="history-box">${eHtml}</div>`:''}</div>`;
     }).join('');
-
     document.getElementById('feeSumTotal').innerText = '₹' + totalExp.toLocaleString('en-IN');
     document.getElementById('feeSumPaid').innerText = '₹' + totalPaid.toLocaleString('en-IN');
     document.getElementById('feeSumPending').innerText = '₹' + Math.max(0, totalExp - totalPaid).toLocaleString('en-IN');
     document.getElementById('feesList').innerHTML = html || '<p class="meta">Abhi koi student added nahi hai.</p>';
   }
-
   function renderTests() {
     document.getElementById('testCount').innerText = tests.length;
     document.getElementById('testsList').innerHTML = tests.map(t => {
-      const marksCount = t.marks ? Object.keys(t.marks).length : 0;
-      return `
-        <div class="item-box">
-          <div class="item-top">
-            <div>
-              <strong>${t.name}</strong> <span class="badge badge-blue">${t.classBatch}</span>
-              <div class="meta">Subject: <b>${t.subject || '-'}</b> • Date: ${fmtDate(t.date)} • Max Marks: <b>${t.maxMarks}</b> • Entered: ${marksCount} students</div>
-            </div>
-            <div class="row">
-              <button class="btn-sm btn-green" onclick="openMarksModal('${t.id}')">Enter Marks</button>
-              <button class="btn-sm btn-gray" onclick="openTestModal('${t.id}')">Edit</button>
-              <button class="btn-sm btn-outline-red" onclick="deleteTest('${t.id}')">Delete</button>
-            </div>
-          </div>
-        </div>`;
-    }).join('') || '<p class="meta">Abhi koi test create nahi hua hai. Upar "+ Create New Test" par tap karein.</p>';
+      const mCount = t.marks ? Object.keys(t.marks).length : 0;
+      const cCount = t.copies ? Object.keys(t.copies).length : 0;
+      return `<div class="item-box"><div class="item-top"><div><strong>${t.name}</strong> <span class="badge badge-blue">${t.classBatch}</span><div class="meta">Subject: <b>${t.subject||'-'}</b> • Date: ${fmtDate(t.date)} • Max: <b>${t.maxMarks}</b> • Marks: ${mCount} • Copies: ${cCount}</div></div><div class="row"><button class="btn-sm btn-green" onclick="openMarksModal('${t.id}')">Marks &amp; Copies</button><button class="btn-sm btn-gray" onclick="openTestModal('${t.id}')">Edit</button><button class="btn-sm btn-outline-red" onclick="deleteTest('${t.id}')">Delete</button></div></div></div>`;
+    }).join('') || '<p class="meta">Abhi koi test create nahi hua hai.</p>';
   }
-
   function renderStudentPortal(s) {
     document.getElementById('stWelcome').innerText = `Namaste, ${s.name}`;
     document.getElementById('stSub').innerText = `Class: ${s.classBatch || '-'}`;
-    document.getElementById('studentDetailsBox').innerHTML = `
-      <p><b>Name:</b> ${s.name}</p>
-      <p><b>Father's Name:</b> ${s.father || '-'}</p>
-      <p><b>Address:</b> ${s.address || '-'}</p>
-      <p><b>Class:</b> ${s.classBatch || '-'}</p>
-      <p><b>Mobile:</b> ${s.mobile}</p>
-      <p><b>Joining Date:</b> <span class="badge badge-blue">${fmtDate(getJoinDate(s))}</span></p>
-      <p style="margin-top:6px;"><b>Monthly Fee:</b> ₹${s.fee || 0}</p>
-    `;
-
+    document.getElementById('studentDetailsBox').innerHTML = `<p><b>Name:</b> ${s.name}</p><p><b>Father's Name:</b> ${s.father||'-'}</p><p><b>Address:</b> ${s.address||'-'}</p><p><b>Class:</b> ${s.classBatch||'-'}</p><p><b>Mobile:</b> ${s.mobile}</p><p><b>Joining Date:</b> <span class="badge badge-blue">${fmtDate(getJoinDate(s))}</span></p><p style="margin-top:6px;"><b>Monthly Fee:</b> ₹${s.fee||0}</p>`;
     const hist = [...getFeeHistory(s)].reverse();
-    document.getElementById('stFeeHistory').innerHTML = hist.length > 0 ? hist.map(h => `
-      <div class="hist-row"><span><b>${h.month}</b></span><span><b style="color:#16a34a;">₹${h.amount}</b> (${fmtDate(h.paidDate)})</span></div>
-    `).join('') : '<p class="meta">Abhi koi fee payment record nahi hai.</p>';
-
-    const myTests = tests.filter(t => t.marks && t.marks[s.id] !== undefined);
-    document.getElementById('stTestHistory').innerHTML = myTests.length > 0 ? myTests.map(t => `
-      <div class="hist-row">
-        <span><b>${t.name}</b> <span style="color:#64748b;">(${t.subject || '-'} • ${fmtDate(t.date)})</span></span>
-        <span class="badge badge-green">${t.marks[s.id]} / ${t.maxMarks}</span>
-      </div>
-    `).join('') : '<p class="meta">Abhi koi test result uploaded nahi hai.</p>';
-
-    let p = 0, a = 0;
-    const dates = Object.keys(attendance).sort().reverse();
-    const attHtml = dates.map(d => {
-      const st = attendance[d][s.id] || attendance[d][s.mobile];
-      if (!st) return '';
-      if (st === 'P') p++; if (st === 'A') a++;
-      return `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f5f9;font-size:13px;"><span>${fmtDate(d)}</span><span class="badge ${st==='P'?'badge-green':'badge-red'}">${st==='P'?'Present':'Absent'}</span></div>`;
-    }).join('');
-    document.getElementById('stPresent').innerText = p;
-    document.getElementById('stAbsent').innerText = a;
+    document.getElementById('stFeeHistory').innerHTML = hist.length > 0 ? hist.map(h => `<div class="hist-row"><span><b>${h.month}</b></span><span><b style="color:#16a34a;">₹${h.amount}</b> (${fmtDate(h.paidDate)})</span></div>`).join('') : '<p class="meta">Abhi koi fee payment record nahi hai.</p>';
+    const myTests = tests.filter(t => (t.marks && t.marks[s.id] !== undefined) || (t.copies && t.copies[s.id]));
+    document.getElementById('stTestHistory').innerHTML = myTests.length > 0 ? myTests.map(t => {
+      const mk = t.marks && t.marks[s.id] !== undefined ? `${t.marks[s.id]} / ${t.maxMarks}` : '-';
+      const cp = t.copies && t.copies[s.id] ? t.copies[s.id] : '';
+      const copyBtn = cp ? (cp.startsWith('data:') ? `<button class="btn-sm btn-blue" onclick="openPhotoModal('${t.name} - ${s.name}', '${cp}')">View Copy</button>` : `<a class="btn-sm btn-blue" style="text-decoration:none;" href="${cp}" target="_blank" rel="noopener">View Copy</a>`) : '';
+      return `<div class="hist-row"><span><b>${t.name}</b> <span style="color:#64748b;">(${t.subject||'-'} • ${fmtDate(t.date)})</span></span><span class="row"><span class="badge badge-green">${mk}</span>${copyBtn}</span></div>`;
+    }).join('') : '<p class="meta">Abhi koi test result uploaded nahi hai.</p>';
+    let p = 0, a = 0; const dates = Object.keys(attendance).sort().reverse();
+    const attHtml = dates.map(d => { const st = attendance[d][s.id] || attendance[d][s.mobile]; if (!st) return ''; if (st==='P') p++; if (st==='A') a++; return `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f5f9;font-size:13px;"><span>${fmtDate(d)}</span><span class="badge ${st==='P'?'badge-green':'badge-red'}">${st==='P'?'Present':'Absent'}</span></div>`; }).join('');
+    document.getElementById('stPresent').innerText = p; document.getElementById('stAbsent').innerText = a;
     document.getElementById('stPercent').innerText = (p + a > 0 ? Math.round((p / (p + a)) * 100) : 0) + '%';
     document.getElementById('stAttHistory').innerHTML = attHtml || '<p class="meta">Abhi koi attendance record nahi hai.</p>';
   }
