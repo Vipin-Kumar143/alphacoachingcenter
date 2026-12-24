@@ -98,6 +98,7 @@
     .copy-actions { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
     .copy-actions input[type="url"] { flex: 1; min-width: 140px; margin-bottom: 0; padding: 6px 8px; font-size: 11.5px; }
     .file-label { display: inline-block; padding: 6px 10px; background: #dbeafe; color: #1d4ed8; border-radius: 7px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+    .remove-copy-btn { padding: 5px 8px; font-size: 11px; font-weight: 600; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; border-radius: 6px; cursor: pointer; }
     .history-box { margin-top: 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px; padding: 9px; }
     .hist-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px solid #e2e8f0; font-size: 12px; gap: 8px; flex-wrap: wrap; }
     .hist-row:last-child { border-bottom: none; }
@@ -517,7 +518,6 @@
   }
   function closePhotoModal() { document.getElementById('photoModal').classList.add('hidden'); }
 
-  // Compress image to small JPEG dataURL so Firestore stays fast
   function handleCopyFile(stuId, input) {
     const file = input.files[0];
     if (!file) return;
@@ -533,12 +533,26 @@
         const ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         tempCopyPhotos[stuId] = canvas.toDataURL('image/jpeg', 0.55);
+        const lnkInput = document.getElementById('lnk_' + stuId);
+        if (lnkInput) lnkInput.value = '';
         const lbl = document.getElementById('copyStatus_' + stuId);
         if (lbl) lbl.innerText = '✅ Photo Ready';
+        const rmBtn = document.getElementById('rmBtn_' + stuId);
+        if (rmBtn) rmBtn.classList.remove('hidden');
       };
       img.src = e.target.result;
     };
     reader.readAsDataURL(file);
+  }
+
+  function removeCopy(stuId) {
+    delete tempCopyPhotos[stuId];
+    const lnkInput = document.getElementById('lnk_' + stuId);
+    if (lnkInput) lnkInput.value = '';
+    const lbl = document.getElementById('copyStatus_' + stuId);
+    if (lbl) lbl.innerText = 'Removed (Save karein)';
+    const rmBtn = document.getElementById('rmBtn_' + stuId);
+    if (rmBtn) rmBtn.classList.add('hidden');
   }
 
   db.collection('config').doc('auth').onSnapshot(doc => {
@@ -807,6 +821,7 @@
           </label>
           <input type="url" id="lnk_${s.id}" value="${!isDataUrl ? existingCopy : ''}" placeholder="ya Drive Photo Link" />
           <span id="copyStatus_${s.id}" style="font-size:11px;color:#16a34a;font-weight:600;">${existingCopy ? '✅ Saved' : ''}</span>
+          <button type="button" id="rmBtn_${s.id}" class="remove-copy-btn ${existingCopy ? '' : 'hidden'}" onclick="removeCopy('${s.id}')">✕ Remove</button>
         </div>
       </div>`;
     }).join('') || '<p class="meta">Is class mein koi student nahi hai.</p>';
@@ -824,8 +839,13 @@
       const val = document.getElementById('mk_' + s.id)?.value;
       if (val !== '' && val !== undefined) newMarks[s.id] = Number(val);
       const lnk = document.getElementById('lnk_' + s.id)?.value.trim();
-      if (lnk) newCopies[s.id] = lnk;
-      else if (tempCopyPhotos[s.id]) newCopies[s.id] = tempCopyPhotos[s.id];
+      if (lnk) {
+        newCopies[s.id] = lnk;
+      } else if (tempCopyPhotos[s.id] && tempCopyPhotos[s.id].startsWith('data:')) {
+        newCopies[s.id] = tempCopyPhotos[s.id];
+      } else {
+        delete newCopies[s.id];
+      }
     });
     try {
       await db.collection('tests').doc(marksTestId).set({ marks: newMarks, copies: newCopies }, { merge: true });
