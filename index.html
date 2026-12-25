@@ -313,8 +313,9 @@
         </div>
         <div id="tchSalarySummary" class="kpi-grid hidden" style="margin-bottom:14px;">
           <div class="kpi-card"><div><div class="kpi-label">Monthly Salary</div><div class="kpi-val" id="tchSumTotal">₹0</div></div></div>
-          <div class="kpi-card"><div><div class="kpi-label">Paid (Diya)</div><div class="kpi-val" style="color:#16a34a;" id="tchSumPaid">₹0</div></div></div>
+          <div class="kpi-card"><div><div class="kpi-label">This Month Paid</div><div class="kpi-val" style="color:#16a34a;" id="tchSumPaid">₹0</div></div></div>
           <div class="kpi-card"><div><div class="kpi-label">Pending (Baki)</div><div class="kpi-val" style="color:#ef4444;" id="tchSumPending">₹0</div></div></div>
+          <div class="kpi-card"><div><div class="kpi-label">All-Time Paid (कुल)</div><div class="kpi-val" style="color:#2563eb;" id="tchSumAllTime">₹0</div></div></div>
         </div>
         <div id="teachersTabList"></div>
       </div>
@@ -368,7 +369,7 @@
 
         <div class="kpi-grid" style="margin-bottom:14px;">
           <div class="kpi-card"><div><div class="kpi-label">Fees Income</div><div class="kpi-val" style="color:#16a34a;" id="expIncFees">₹0</div></div></div>
-          <div class="kpi-card"><div><div class="kpi-label">Total Kharch</div><div class="kpi-val" style="color:#ef4444;" id="expTotalOut">₹0</div><div class="kpi-sub" id="expOutBreak">Other: ₹0 • Salary: ₹0</div></div></div>
+          <div class="kpi-card"><div><div class="kpi-label">Total Kharch</div><div class="kpi-val" style="color:#ef4444;" id="expTotalOut">₹0</div><div class="kpi-sub" id="expOutBreak">Total Entries: 0</div></div></div>
           <div class="kpi-card"><div><div class="kpi-label">Net Bachat</div><div class="kpi-val" id="expNetProfit">₹0</div></div></div>
         </div>
 
@@ -898,7 +899,7 @@
   }
   function goNav(tab) { const btn = document.querySelector(`.nav-btn[data-tab="${tab}"]`); if (btn) switchNav(tab, btn); }
 
-  // TEACHERS & PAYMENT RECORD
+  // TEACHERS & PAYMENT RECORD (WITH ALL-TIME TOTAL)
   function openTeacherModal(id) {
     editTeacherId = id;
     const t = id ? teachers.find(x => x.id === id) : null;
@@ -951,10 +952,13 @@
     document.getElementById('dashFacultyList').innerHTML = simpleHtml;
     document.getElementById('stFacultyList').innerHTML = simpleHtml;
 
-    let totalSal = 0, totalPaid = 0;
+    let totalSal = 0, totalPaid = 0, totalAllTime = 0;
     document.getElementById('teachersTabList').innerHTML = teachers.map(t => {
       const sal = Number(t.salary) || 0; totalSal += sal;
-      const monthEntries = getPayHistory(t).filter(h => h.month === selMonth);
+      const allHist = getPayHistory(t);
+      const tAllTimePaid = allHist.reduce((sum, h) => sum + (Number(h.amount) || 0), 0);
+      totalAllTime += tAllTimePaid;
+      const monthEntries = allHist.filter(h => h.month === selMonth);
       const paid = monthEntries.reduce((sum, h) => sum + (Number(h.amount) || 0), 0); totalPaid += paid;
       const pending = Math.max(0, sal - paid);
       const statusBadge = sal > 0 ? (paid >= sal ? '<span class="badge badge-green">Paid</span>' : paid > 0 ? '<span class="badge badge-blue">Partial</span>' : '<span class="badge badge-amber">Pending</span>') : (paid > 0 ? `<span class="badge badge-green">Paid ₹${paid}</span>` : '');
@@ -970,7 +974,7 @@
               <p>${t.desc||t.subject||'-'}</p>
               <p style="font-size:11px;color:#2563eb;">${t.qual||t.qualification||'-'}</p>
               ${t.mobile?`<p style="font-size:11px;color:#475569;">Mobile: ${t.mobile}</p>`:''}
-              ${currentRole==='admin'?`<p style="font-size:12px;color:#0f172a;margin-top:4px;">Salary: <b>₹${sal}</b> • ${selMonth} Paid: <b style="color:#16a34a;">₹${paid}</b> • Pending: <b style="color:#ef4444;">₹${pending}</b></p>`:''}
+              ${currentRole==='admin'?`<p style="font-size:12px;color:#0f172a;margin-top:4px;">Salary: <b>₹${sal}</b> • ${selMonth} Paid: <b style="color:#16a34a;">₹${paid}</b> • Pending: <b style="color:#ef4444;">₹${pending}</b><br/><span class="badge badge-blue" style="margin-top:4px;">All-Time Paid (कुल दिया): ₹${tAllTimePaid.toLocaleString('en-IN')}</span></p>`:''}
             </div>
           </div>
           ${currentRole==='admin'?`<div class="row"><button class="btn-sm btn-gray" onclick="openTeacherModal('${t.id}')">Edit</button><button class="btn-sm btn-outline-red" onclick="deleteTeacher('${t.id}')">Delete</button></div>`:''}
@@ -989,9 +993,10 @@
     document.getElementById('tchSumTotal').innerText = '₹' + totalSal.toLocaleString('en-IN');
     document.getElementById('tchSumPaid').innerText = '₹' + totalPaid.toLocaleString('en-IN');
     document.getElementById('tchSumPending').innerText = '₹' + Math.max(0, totalSal - totalPaid).toLocaleString('en-IN');
+    document.getElementById('tchSumAllTime').innerText = '₹' + totalAllTime.toLocaleString('en-IN');
   }
 
-  // EXPENSES (MONTHLY KHARCH)
+  // EXPENSES (MONTHLY KHARCH - TEACHER SALARY EXCLUDED)
   async function addExpense() {
     const title = document.getElementById('expTitle').value.trim();
     const category = document.getElementById('expCategory').value;
@@ -1015,18 +1020,13 @@
     students.forEach(s => {
       getFeeHistory(s).filter(h => h.month === selMonth).forEach(h => { feesIn += Number(h.amount) || 0; });
     });
-    let salOut = 0;
-    teachers.forEach(t => {
-      getPayHistory(t).filter(h => h.month === selMonth).forEach(h => { salOut += Number(h.amount) || 0; });
-    });
     const monthExp = expenses.filter(x => x.month === selMonth);
-    const otherOut = monthExp.reduce((sum, x) => sum + (Number(x.amount) || 0), 0);
-    const totalOut = otherOut + salOut;
+    const totalOut = monthExp.reduce((sum, x) => sum + (Number(x.amount) || 0), 0);
     const net = feesIn - totalOut;
 
     document.getElementById('expIncFees').innerText = '₹' + feesIn.toLocaleString('en-IN');
     document.getElementById('expTotalOut').innerText = '₹' + totalOut.toLocaleString('en-IN');
-    document.getElementById('expOutBreak').innerText = `Other: ₹${otherOut.toLocaleString('en-IN')} • Salary: ₹${salOut.toLocaleString('en-IN')}`;
+    document.getElementById('expOutBreak').innerText = `Total Entries: ${monthExp.length}`;
     const netEl = document.getElementById('expNetProfit');
     netEl.innerText = '₹' + net.toLocaleString('en-IN');
     netEl.style.color = net >= 0 ? '#16a34a' : '#ef4444';
