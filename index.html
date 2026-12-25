@@ -75,7 +75,8 @@
     .batch-fill { height: 100%; background: #2563eb; border-radius: 99px; }
 
     /* FACULTY ITEMS */
-    .faculty-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 12px; border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 10px; margin-bottom: 9px; flex-wrap: wrap; }
+    .faculty-item { padding: 13px; border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 10px; margin-bottom: 10px; }
+    .faculty-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
     .faculty-left { display: flex; align-items: flex-start; gap: 12px; }
     .avatar { width: 36px; height: 36px; border-radius: 99px; background: #dbeafe; color: #1d4ed8; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .faculty-item h4 { font-size: 13.5px; color: #0f172a; }
@@ -101,7 +102,7 @@
     .copy-actions input[type="url"] { flex: 1; min-width: 140px; margin-bottom: 0; padding: 6px 8px; font-size: 11.5px; }
     .file-label { display: inline-block; padding: 6px 10px; background: #dbeafe; color: #1d4ed8; border-radius: 7px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
     .remove-copy-btn { padding: 5px 8px; font-size: 11px; font-weight: 600; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; border-radius: 6px; cursor: pointer; }
-    .history-box { margin-top: 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px; padding: 9px; }
+    .history-box { margin-top: 10px; background: #fff; border: 1px solid #e2e8f0; border-radius: 9px; padding: 9px; }
     .hist-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px solid #e2e8f0; font-size: 12px; gap: 8px; flex-wrap: wrap; }
     .hist-row:last-child { border-bottom: none; }
     .approve-bar { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
@@ -296,12 +297,20 @@
       </div>
     </section>
 
-    <!-- TEACHERS -->
+    <!-- TEACHERS & SALARY PAYMENT RECORD -->
     <section id="tab_teachers" class="hidden">
       <div class="card">
         <div class="card-head">
-          <h3>Faculty &amp; Teachers (<span id="tchCount">3</span>)</h3>
-          <button class="btn-sm btn-blue" id="addTchBtn" onclick="openTeacherModal(null)">+ Add Teacher</button>
+          <h3>Faculty &amp; Salary Record (<span id="tchCount">3</span>)</h3>
+          <div class="row">
+            <select id="tchPayMonth" onchange="renderTeachers()" style="width:auto;margin-bottom:0;padding:7px 10px;font-weight:600;color:#1e3a8a;"></select>
+            <button class="btn-sm btn-blue" id="addTchBtn" onclick="openTeacherModal(null)">+ Add Teacher</button>
+          </div>
+        </div>
+        <div id="tchSalarySummary" class="kpi-grid hidden" style="margin-bottom:14px;">
+          <div class="kpi-card"><div><div class="kpi-label">Monthly Salary</div><div class="kpi-val" id="tchSumTotal">₹0</div></div></div>
+          <div class="kpi-card"><div><div class="kpi-label">Paid (Diya)</div><div class="kpi-val" style="color:#16a34a;" id="tchSumPaid">₹0</div></div></div>
+          <div class="kpi-card"><div><div class="kpi-label">Pending (Baki)</div><div class="kpi-val" style="color:#ef4444;" id="tchSumPending">₹0</div></div></div>
         </div>
         <div id="teachersTabList"></div>
       </div>
@@ -355,6 +364,16 @@
 
     <!-- SETTINGS -->
     <section id="tab_settings" class="hidden">
+      <div class="card" style="max-width:480px;">
+        <div class="card-head"><h3>Data Backup &amp; Restore</h3></div>
+        <p class="meta" style="margin-bottom:12px;">Apne saare students, fees, teacher salaries, attendance aur tests ka safe backup apne phone mein download karein.</p>
+        <button class="btn btn-green" style="margin-bottom:10px;" onclick="downloadBackup()">📥 Download Full Backup (.json)</button>
+        <label class="btn btn-gray" style="display:block;text-align:center;cursor:pointer;">
+          📤 Restore Backup File
+          <input type="file" accept=".json" style="display:none;" onchange="restoreBackup(this)" />
+        </label>
+      </div>
+
       <div class="card" style="max-width:480px;">
         <div class="card-head"><h3>Admin &amp; Teacher Passwords</h3></div>
         <label class="lbl">Naya Admin Password:</label>
@@ -545,13 +564,14 @@
 
   const CLASSES = ["Class 1","Class 2","Class 3","Class 4","Class 5","Class 6","Class 7","Class 8","Class 9","Class 10","Class 11","Class 12","Special English 9-12"];
   const DEFAULT_TEACHERS = [
-    { id: "tch-kamaldeep", name: "Kamaldeep Ray", desc: "Special English Batch (Class 9-12)", qual: "B.Sc., M.Sc., B.Ed., CTET, UPTET", mobile: "", salary: "" },
-    { id: "tch-sharad", name: "Sharad Kumar", desc: "All Subjects (Class 1-8)", qual: "B.Sc., B.T.C.", mobile: "", salary: "" },
-    { id: "tch-vipin", name: "Vipin Kumar", desc: "Science & Math (Class 1-12)", qual: "B.Sc., B.Ed.", mobile: "", salary: "" }
+    { id: "tch-kamaldeep", name: "Kamaldeep Ray", desc: "Special English Batch (Class 9-12)", qual: "B.Sc., M.Sc., B.Ed., CTET, UPTET", mobile: "", salary: "", payHistory: [] },
+    { id: "tch-sharad", name: "Sharad Kumar", desc: "All Subjects (Class 1-8)", qual: "B.Sc., B.T.C.", mobile: "", salary: "", payHistory: [] },
+    { id: "tch-vipin", name: "Vipin Kumar", desc: "Science & Math (Class 1-12)", qual: "B.Sc., B.Ed.", mobile: "", salary: "", payHistory: [] }
   ];
   const MONTHS_OPTIONS = ["April 2026","May 2026","June 2026","July 2026","August 2026","September 2026","October 2026","November 2026","December 2026","January 2027","February 2027","March 2027"];
 
   const classOptionsHtml = '<option value="">Select Class</option>' + CLASSES.map(c => `<option value="${c}">${c}</option>`).join('');
+  const monthOptionsHtml = MONTHS_OPTIONS.map(m => `<option value="${m}" ${m==='December 2026'?'selected':''}>${m}</option>`).join('');
   document.getElementById('sClass').innerHTML = classOptionsHtml;
   document.getElementById('eClass').innerHTML = classOptionsHtml;
   document.getElementById('rClass').innerHTML = classOptionsHtml;
@@ -559,7 +579,8 @@
   document.getElementById('filterStuClass').innerHTML = '<option value="ALL">All Classes</option>' + CLASSES.map(c => `<option value="${c}">${c}</option>`).join('');
   document.getElementById('filterAttClass').innerHTML = '<option value="ALL">All Classes</option>' + CLASSES.map(c => `<option value="${c}">${c}</option>`).join('');
   document.getElementById('filterFeeClass').innerHTML = '<option value="ALL">All Classes</option>' + CLASSES.map(c => `<option value="${c}">${c}</option>`).join('');
-  document.getElementById('feeViewMonth').innerHTML = MONTHS_OPTIONS.map(m => `<option value="${m}" ${m==='December 2026'?'selected':''}>${m}</option>`).join('');
+  document.getElementById('feeViewMonth').innerHTML = monthOptionsHtml;
+  document.getElementById('tchPayMonth').innerHTML = monthOptionsHtml;
 
   let adminPassword = localStorage.getItem('alpha_admin_pass') || 'admin123';
   let teacherUser = localStorage.getItem('alpha_teacher_user') || 'teacher';
@@ -582,6 +603,44 @@
   function fmtDate(dStr) { if (!dStr) return '-'; const d = new Date(dStr); return isNaN(d.getTime()) ? dStr : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); }
   function getJoinDate(s) { return s.joinDate || (s.createdAt ? new Date(s.createdAt).toISOString().split('T')[0] : ''); }
   function getFeeHistory(s) { return Array.isArray(s.feeHistory) ? s.feeHistory : []; }
+  function getPayHistory(t) { return Array.isArray(t.payHistory) ? t.payHistory : []; }
+
+  // BACKUP & RESTORE
+  function downloadBackup() {
+    const data = {
+      exportedAt: new Date().toISOString(),
+      center: "Alpha Coaching Center",
+      students, teachers, tests, attendance, pending_students: requests
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `alpha-coaching-backup-${today}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+  function restoreBackup(input) {
+    const file = input.files[0]; if (!file) return;
+    if (!confirm('Is backup file se saara data Firebase mein restore/update karein?')) { input.value = ''; return; }
+    const reader = new FileReader();
+    reader.onload = async e => {
+      try {
+        const data = JSON.parse(e.target.result);
+        const batchWrites = [];
+        (data.students || []).forEach(s => { if (s.id) batchWrites.push(db.collection('students').doc(s.id).set(s, { merge: true })); });
+        (data.teachers || []).forEach(t => { if (t.id) batchWrites.push(db.collection('teachers').doc(t.id).set(t, { merge: true })); });
+        (data.tests || []).forEach(t => { if (t.id) batchWrites.push(db.collection('tests').doc(t.id).set(t, { merge: true })); });
+        Object.keys(data.attendance || {}).forEach(d => batchWrites.push(db.collection('attendance').doc(d).set(data.attendance[d], { merge: true })));
+        await Promise.all(batchWrites);
+        alert('Backup successfully restore ho gaya!');
+      } catch (err) {
+        alert('Galat ya kharab backup file hai!');
+      }
+      input.value = '';
+    };
+    reader.readAsText(file);
+  }
 
   function openPhotoModal(title, src) {
     document.getElementById('photoModalTitle').innerText = title || 'Answer Copy';
@@ -739,6 +798,8 @@
     document.getElementById('topAddBtn').classList.toggle('hidden', role !== 'admin');
     document.getElementById('listAddBtn').classList.toggle('hidden', role !== 'admin');
     document.getElementById('addTchBtn').classList.toggle('hidden', role !== 'admin');
+    document.getElementById('tchSalarySummary').classList.toggle('hidden', role !== 'admin');
+    document.getElementById('tchPayMonth').classList.toggle('hidden', role !== 'admin');
     document.getElementById('newTeacherUser').value = teacherUser;
     refreshAll();
   }
@@ -776,7 +837,7 @@
     document.getElementById('teacherPass').value = '';
   }
 
-  const TITLES = { dashboard:'Dashboard Overview', requests:'Pending Approvals', students:'Students (छात्र)', teachers:'Teachers (शिक्षक)', attendance:'Attendance (उपस्थिति)', fees:'Fees Record (Monthly)', tests:'Tests & Answer Copies', settings:'Settings' };
+  const TITLES = { dashboard:'Dashboard Overview', requests:'Pending Approvals', students:'Students (छात्र)', teachers:'Teachers & Salary', attendance:'Attendance (उपस्थिति)', fees:'Fees Record (Monthly)', tests:'Tests & Answer Copies', settings:'Settings' };
   function switchNav(tab, btn) {
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
@@ -785,7 +846,7 @@
   }
   function goNav(tab) { const btn = document.querySelector(`.nav-btn[data-tab="${tab}"]`); if (btn) switchNav(tab, btn); }
 
-  // TEACHERS
+  // TEACHERS & PAYMENT RECORD
   function openTeacherModal(id) {
     editTeacherId = id;
     const t = id ? teachers.find(x => x.id === id) : null;
@@ -801,25 +862,81 @@
   async function saveTeacher() {
     const name = document.getElementById('tName').value.trim(); if (!name) return alert('Teacher Name zaroor daalein.');
     const docId = editTeacherId || ('tch-' + Date.now());
+    const ex = editTeacherId ? teachers.find(x => x.id === editTeacherId) : null;
     await db.collection('teachers').doc(docId).set({
       id: docId, name, desc: document.getElementById('tDesc').value.trim(), qual: document.getElementById('tQual').value.trim(),
-      mobile: document.getElementById('tMobile').value.trim(), salary: document.getElementById('tSalary').value.trim()
+      mobile: document.getElementById('tMobile').value.trim(), salary: document.getElementById('tSalary').value.trim(),
+      payHistory: ex ? getPayHistory(ex) : []
     }, { merge: true });
     closeTeacherModal();
   }
   async function deleteTeacher(id) { if (confirm('Is teacher ko delete karein?')) await db.collection('teachers').doc(id).delete(); }
+
+  async function payTeacher(id) {
+    const month = document.getElementById('tchPayMonth').value;
+    const amount = Number(document.getElementById('tAmt_' + id)?.value);
+    const paidDate = document.getElementById('tDate_' + id)?.value || today;
+    if (!amount || amount <= 0) return alert('Sahi Amount (₹) daalein.');
+    const t = teachers.find(x => x.id === id); if (!t) return;
+    const newEntry = { id: Date.now().toString(), month, amount, paidDate };
+    await db.collection('teachers').doc(id).set({
+      id: t.id, name: t.name, desc: t.desc || '', qual: t.qual || '', mobile: t.mobile || '', salary: t.salary || '',
+      payHistory: [...getPayHistory(t), newEntry]
+    }, { merge: true });
+  }
+  async function deleteTeacherPay(id, entryId) {
+    if (!confirm('Is payment entry ko delete karein?')) return;
+    const t = teachers.find(x => x.id === id); if (!t) return;
+    await db.collection('teachers').doc(id).set({
+      payHistory: getPayHistory(t).filter(h => h.id !== entryId)
+    }, { merge: true });
+  }
+
   function renderTeachers() {
     document.getElementById('tchCount').innerText = teachers.length;
+    const selMonth = document.getElementById('tchPayMonth').value;
     const simpleHtml = teachers.map(t => `<div class="faculty-item"><div class="faculty-left"><div class="avatar">${(t.name||'T').charAt(0).toUpperCase()}</div><div><h4>${t.name}</h4><p>${t.desc||t.subject||'-'}</p><p style="font-size:11px;color:#2563eb;">${t.qual||t.qualification||'-'}</p></div></div></div>`).join('');
     document.getElementById('dashFacultyList').innerHTML = simpleHtml;
     document.getElementById('stFacultyList').innerHTML = simpleHtml;
-    document.getElementById('teachersTabList').innerHTML = teachers.map(t => `
-      <div class="faculty-item"><div class="faculty-left"><div class="avatar">${(t.name||'T').charAt(0).toUpperCase()}</div><div>
-        <h4>${t.name}</h4><p>${t.desc||t.subject||'-'}</p><p style="font-size:11px;color:#2563eb;">${t.qual||t.qualification||'-'}</p>
-        ${t.mobile||t.salary?`<p style="font-size:11px;color:#475569;">${t.mobile?'Mobile: '+t.mobile:''} ${t.salary?'• Salary: ₹'+t.salary:''}</p>`:''}
-      </div></div>
-      ${currentRole==='admin'?`<div class="row"><button class="btn-sm btn-gray" onclick="openTeacherModal('${t.id}')">Edit</button><button class="btn-sm btn-outline-red" onclick="deleteTeacher('${t.id}')">Delete</button></div>`:''}
-      </div>`).join('');
+
+    let totalSal = 0, totalPaid = 0;
+    document.getElementById('teachersTabList').innerHTML = teachers.map(t => {
+      const sal = Number(t.salary) || 0; totalSal += sal;
+      const monthEntries = getPayHistory(t).filter(h => h.month === selMonth);
+      const paid = monthEntries.reduce((sum, h) => sum + (Number(h.amount) || 0), 0); totalPaid += paid;
+      const pending = Math.max(0, sal - paid);
+      const statusBadge = sal > 0 ? (paid >= sal ? '<span class="badge badge-green">Paid</span>' : paid > 0 ? '<span class="badge badge-blue">Partial</span>' : '<span class="badge badge-amber">Pending</span>') : (paid > 0 ? `<span class="badge badge-green">Paid ₹${paid}</span>` : '');
+      const eHtml = monthEntries.map(h => `<div class="hist-row"><span>Diya: <b style="color:#16a34a;">₹${h.amount}</b> (${fmtDate(h.paidDate)})</span>${currentRole==='admin'?`<button class="link-sm" style="color:#ef4444;" onclick="deleteTeacherPay('${t.id}','${h.id}')">✕</button>`:''}</div>`).join('');
+
+      return `
+      <div class="faculty-item">
+        <div class="faculty-top">
+          <div class="faculty-left">
+            <div class="avatar">${(t.name||'T').charAt(0).toUpperCase()}</div>
+            <div>
+              <h4>${t.name} ${currentRole==='admin'?statusBadge:''}</h4>
+              <p>${t.desc||t.subject||'-'}</p>
+              <p style="font-size:11px;color:#2563eb;">${t.qual||t.qualification||'-'}</p>
+              ${t.mobile?`<p style="font-size:11px;color:#475569;">Mobile: ${t.mobile}</p>`:''}
+              ${currentRole==='admin'?`<p style="font-size:12px;color:#0f172a;margin-top:4px;">Salary: <b>₹${sal}</b> • ${selMonth} Paid: <b style="color:#16a34a;">₹${paid}</b> • Pending: <b style="color:#ef4444;">₹${pending}</b></p>`:''}
+            </div>
+          </div>
+          ${currentRole==='admin'?`<div class="row"><button class="btn-sm btn-gray" onclick="openTeacherModal('${t.id}')">Edit</button><button class="btn-sm btn-outline-red" onclick="deleteTeacher('${t.id}')">Delete</button></div>`:''}
+        </div>
+        ${currentRole==='admin'?`
+          <div class="fee-row-inline">
+            <input type="number" id="tAmt_${t.id}" value="${pending>0?pending:(sal>0?sal:'')}" placeholder="Amount ₹" />
+            <input type="date" id="tDate_${t.id}" value="${today}" />
+            <button class="btn-sm btn-green" style="white-space:nowrap;padding:9px 12px;" onclick="payTeacher('${t.id}')">+ Pay</button>
+          </div>
+          ${eHtml?`<div class="history-box">${eHtml}</div>`:''}
+        `:''}
+      </div>`;
+    }).join('');
+
+    document.getElementById('tchSumTotal').innerText = '₹' + totalSal.toLocaleString('en-IN');
+    document.getElementById('tchSumPaid').innerText = '₹' + totalPaid.toLocaleString('en-IN');
+    document.getElementById('tchSumPending').innerText = '₹' + Math.max(0, totalSal - totalPaid).toLocaleString('en-IN');
   }
 
   // STUDENTS
