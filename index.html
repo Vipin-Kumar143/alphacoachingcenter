@@ -256,6 +256,22 @@
           </div>
           <div class="kpi-icon" style="background:#e0e7ff;color:#4f46e5;">📝</div>
         </div>
+        <div class="kpi-card" id="kpiIncomeCard">
+          <div>
+            <div class="kpi-label">Total Income (फीस)</div>
+            <div class="kpi-val" style="color:#16a34a;" id="kpiTotalIncome">₹0</div>
+            <div class="kpi-sub"><button class="link-sm" onclick="goNav('fees')">All Months Fees →</button></div>
+          </div>
+          <div class="kpi-icon" style="background:#dcfce7;color:#16a34a;">₹</div>
+        </div>
+        <div class="kpi-card" id="kpiExpenseCard">
+          <div>
+            <div class="kpi-label">Total Kharch (खर्च)</div>
+            <div class="kpi-val" style="color:#ef4444;" id="kpiTotalExpense">₹0</div>
+            <div class="kpi-sub"><button class="link-sm" onclick="goNav('expenses')">View Kharch →</button></div>
+          </div>
+          <div class="kpi-icon" style="background:#fee2e2;color:#ef4444;">💸</div>
+        </div>
       </div>
 
       <div class="card">
@@ -853,6 +869,8 @@
     document.getElementById('addTchBtn').classList.toggle('hidden', role !== 'admin');
     document.getElementById('tchSalarySummary').classList.toggle('hidden', role !== 'admin');
     document.getElementById('tchPayMonth').classList.toggle('hidden', role !== 'admin');
+    document.getElementById('kpiIncomeCard').classList.toggle('hidden', role !== 'admin');
+    document.getElementById('kpiExpenseCard').classList.toggle('hidden', role !== 'admin');
     document.getElementById('newTeacherUser').value = teacherUser;
     refreshAll();
   }
@@ -1198,6 +1216,15 @@
     const badge = document.getElementById('reqBadge');
     badge.innerText = requests.length;
     badge.classList.toggle('hidden', requests.length === 0);
+
+    // All-time total income (fees) & total kharch (teacher salary excluded)
+    let allTimeIncome = 0;
+    students.forEach(s => {
+      getFeeHistory(s).forEach(h => { allTimeIncome += Number(h.amount) || 0; });
+    });
+    const allTimeExpense = expenses.reduce((sum, x) => sum + (Number(x.amount) || 0), 0);
+    document.getElementById('kpiTotalIncome').innerText = '₹' + allTimeIncome.toLocaleString('en-IN');
+    document.getElementById('kpiTotalExpense').innerText = '₹' + allTimeExpense.toLocaleString('en-IN');
 
     const dayAtt = attendance[today] || {}; let marked = 0, present = 0;
     students.forEach(s => { const st = dayAtt[s.id] || dayAtt[s.mobile]; if (st === 'P') { marked++; present++; } else if (st === 'A') { marked++; } });
