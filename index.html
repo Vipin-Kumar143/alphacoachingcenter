@@ -57,11 +57,11 @@
     .date-meta b { display: block; color: #0f172a; }
 
     /* CARDS & GRIDS */
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 18px; }
     .kpi-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px; display: flex; justify-content: space-between; align-items: flex-start; }
     .kpi-label { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.4px; }
-    .kpi-val { font-size: 23px; font-weight: 800; color: #0f172a; margin: 6px 0 4px; }
-    .kpi-sub { font-size: 12px; font-weight: 500; }
+    .kpi-val { font-size: 22px; font-weight: 800; color: #0f172a; margin: 6px 0 4px; }
+    .kpi-sub { font-size: 12px; font-weight: 500; color: #64748b; }
     .kpi-icon { width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
     .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px; margin-bottom: 16px; }
     .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 8px; flex-wrap: wrap; }
@@ -95,6 +95,8 @@
     .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .fee-row-inline { display: grid; grid-template-columns: 1fr 1.2fr auto; gap: 7px; margin-top: 9px; align-items: center; }
     .fee-row-inline input { margin-bottom: 0; padding: 8px 9px; font-size: 12.5px; }
+    .exp-form { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr auto; gap: 8px; align-items: center; margin-bottom: 14px; }
+    .exp-form input, .exp-form select { margin-bottom: 0; padding: 9px 10px; font-size: 13px; }
     .marks-card { border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; margin-bottom: 9px; background: #f8fafc; }
     .marks-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
     .marks-top input { width: 85px; margin-bottom: 0; padding: 6px 8px; text-align: center; }
@@ -129,6 +131,7 @@
       .logout-btn { width: auto; padding: 6px 12px; }
       .main { padding: 14px; }
       .date-meta { text-align: left; }
+      .exp-form { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -192,6 +195,7 @@
         <button class="nav-btn" data-tab="teachers" onclick="switchNav('teachers', this)"><span>🎓 Teachers (शिक्षक)</span></button>
         <button class="nav-btn" data-tab="attendance" onclick="switchNav('attendance', this)"><span>📅 Attendance (उपस्थिति)</span></button>
         <button class="nav-btn" data-tab="fees" onclick="switchNav('fees', this)"><span>₹ Fees Record (फीस)</span></button>
+        <button class="nav-btn" id="navExpensesBtn" data-tab="expenses" onclick="switchNav('expenses', this)"><span>💸 Expenses (खर्च)</span></button>
         <button class="nav-btn" data-tab="tests" onclick="switchNav('tests', this)"><span>📝 Tests (टेस्ट)</span></button>
         <button class="nav-btn" id="navSettingsBtn" data-tab="settings" onclick="switchNav('settings', this)"><span>⚙️ Settings</span></button>
       </div>
@@ -240,7 +244,7 @@
           <div>
             <div class="kpi-label">Today's Attendance</div>
             <div class="kpi-val" id="kpiAttPct">--%</div>
-            <div class="kpi-sub" style="color:#64748b;" id="kpiAttSub">Not marked yet</div>
+            <div class="kpi-sub" id="kpiAttSub">Not marked yet</div>
           </div>
           <div class="kpi-icon" style="background:#dcfce7;color:#16a34a;">📅</div>
         </div>
@@ -351,6 +355,44 @@
       </div>
     </section>
 
+    <!-- EXPENSES (MONTHLY KHARCH) -->
+    <section id="tab_expenses" class="hidden">
+      <div class="card">
+        <div class="card-head">
+          <h3>Monthly Expenses &amp; Bachat</h3>
+          <div class="row">
+            <label style="font-size:12.5px;font-weight:600;color:#475569;">Month:</label>
+            <select id="expViewMonth" onchange="renderExpenses()" style="width:auto;margin-bottom:0;padding:8px 12px;font-weight:600;color:#1e3a8a;"></select>
+          </div>
+        </div>
+
+        <div class="kpi-grid" style="margin-bottom:14px;">
+          <div class="kpi-card"><div><div class="kpi-label">Fees Income</div><div class="kpi-val" style="color:#16a34a;" id="expIncFees">₹0</div></div></div>
+          <div class="kpi-card"><div><div class="kpi-label">Total Kharch</div><div class="kpi-val" style="color:#ef4444;" id="expTotalOut">₹0</div><div class="kpi-sub" id="expOutBreak">Other: ₹0 • Salary: ₹0</div></div></div>
+          <div class="kpi-card"><div><div class="kpi-label">Net Bachat</div><div class="kpi-val" id="expNetProfit">₹0</div></div></div>
+        </div>
+
+        <div class="card" style="background:#f8fafc;padding:14px;margin-bottom:14px;">
+          <div class="exp-form">
+            <input type="text" id="expTitle" placeholder="Kharch ka naam (e.g. Bijli Bill, Marker)" />
+            <select id="expCategory">
+              <option value="Rent / Kiraya">Rent / Kiraya</option>
+              <option value="Bijli Bill">Bijli Bill</option>
+              <option value="Stationery / Copy">Stationery / Copy</option>
+              <option value="Chai / Nashta">Chai / Nashta</option>
+              <option value="Photocopy / Print">Photocopy / Print</option>
+              <option value="Other">Other</option>
+            </select>
+            <input type="number" id="expAmount" placeholder="Amount ₹" />
+            <input type="date" id="expDate" />
+            <button class="btn-sm btn-green" style="padding:10px 14px;white-space:nowrap;" onclick="addExpense()">+ Add Kharch</button>
+          </div>
+        </div>
+
+        <div id="expensesList"></div>
+      </div>
+    </section>
+
     <!-- TESTS -->
     <section id="tab_tests" class="hidden">
       <div class="card">
@@ -366,7 +408,7 @@
     <section id="tab_settings" class="hidden">
       <div class="card" style="max-width:480px;">
         <div class="card-head"><h3>Data Backup &amp; Restore</h3></div>
-        <p class="meta" style="margin-bottom:12px;">Apne saare students, fees, teacher salaries, attendance aur tests ka safe backup apne phone mein download karein.</p>
+        <p class="meta" style="margin-bottom:12px;">Apne saare students, fees, teacher salaries, expenses, attendance aur tests ka safe backup apne phone mein download karein.</p>
         <button class="btn btn-green" style="margin-bottom:10px;" onclick="downloadBackup()">📥 Download Full Backup (.json)</button>
         <label class="btn btn-gray" style="display:block;text-align:center;cursor:pointer;">
           📤 Restore Backup File
@@ -581,6 +623,7 @@
   document.getElementById('filterFeeClass').innerHTML = '<option value="ALL">All Classes</option>' + CLASSES.map(c => `<option value="${c}">${c}</option>`).join('');
   document.getElementById('feeViewMonth').innerHTML = monthOptionsHtml;
   document.getElementById('tchPayMonth').innerHTML = monthOptionsHtml;
+  document.getElementById('expViewMonth').innerHTML = monthOptionsHtml;
 
   let adminPassword = localStorage.getItem('alpha_admin_pass') || 'admin123';
   let teacherUser = localStorage.getItem('alpha_teacher_user') || 'teacher';
@@ -588,6 +631,7 @@
   let students = JSON.parse(localStorage.getItem('alpha_students') || '[]');
   let requests = [];
   let teachers = [...DEFAULT_TEACHERS];
+  let expenses = [];
   let tests = JSON.parse(localStorage.getItem('alpha_tests') || '[]');
   let attendance = JSON.parse(localStorage.getItem('alpha_attendance') || '{}');
 
@@ -598,6 +642,7 @@
   document.getElementById('attDate').value = today;
   document.getElementById('sJoinDate').value = today;
   document.getElementById('testDate').value = today;
+  document.getElementById('expDate').value = today;
   document.getElementById('liveDateText').innerText = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
   function fmtDate(dStr) { if (!dStr) return '-'; const d = new Date(dStr); return isNaN(d.getTime()) ? dStr : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); }
@@ -610,7 +655,7 @@
     const data = {
       exportedAt: new Date().toISOString(),
       center: "Alpha Coaching Center",
-      students, teachers, tests, attendance, pending_students: requests
+      students, teachers, expenses, tests, attendance, pending_students: requests
     };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -630,6 +675,7 @@
         const batchWrites = [];
         (data.students || []).forEach(s => { if (s.id) batchWrites.push(db.collection('students').doc(s.id).set(s, { merge: true })); });
         (data.teachers || []).forEach(t => { if (t.id) batchWrites.push(db.collection('teachers').doc(t.id).set(t, { merge: true })); });
+        (data.expenses || []).forEach(x => { if (x.id) batchWrites.push(db.collection('expenses').doc(x.id).set(x, { merge: true })); });
         (data.tests || []).forEach(t => { if (t.id) batchWrites.push(db.collection('tests').doc(t.id).set(t, { merge: true })); });
         Object.keys(data.attendance || {}).forEach(d => batchWrites.push(db.collection('attendance').doc(d).set(data.attendance[d], { merge: true })));
         await Promise.all(batchWrites);
@@ -705,6 +751,11 @@
     const list = []; snap.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
     teachers = list.length > 0 ? list : [...DEFAULT_TEACHERS]; refreshAll();
   });
+  db.collection('expenses').onSnapshot(snap => {
+    const list = []; snap.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
+    list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    expenses = list; refreshAll();
+  });
   db.collection('tests').onSnapshot(snap => {
     const list = []; snap.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
     list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
@@ -718,7 +769,7 @@
   function refreshAll() {
     renderTeachers();
     if (!document.getElementById('staffView').classList.contains('hidden')) {
-      renderDashboard(); renderRequests(); renderStudents(); renderAttendance(); renderFees(); renderTests();
+      renderDashboard(); renderRequests(); renderStudents(); renderAttendance(); renderFees(); renderExpenses(); renderTests();
     }
     if (activeStudentId && !document.getElementById('studentView').classList.contains('hidden')) {
       const st = students.find(s => s.id === activeStudentId);
@@ -795,6 +846,7 @@
     document.getElementById('sidebarRole').innerText = role === 'admin' ? 'Admin Portal' : 'Teacher Portal';
     document.getElementById('navSettingsBtn').classList.toggle('hidden', role !== 'admin');
     document.getElementById('navRequestsBtn').classList.toggle('hidden', role !== 'admin');
+    document.getElementById('navExpensesBtn').classList.toggle('hidden', role !== 'admin');
     document.getElementById('topAddBtn').classList.toggle('hidden', role !== 'admin');
     document.getElementById('listAddBtn').classList.toggle('hidden', role !== 'admin');
     document.getElementById('addTchBtn').classList.toggle('hidden', role !== 'admin');
@@ -837,7 +889,7 @@
     document.getElementById('teacherPass').value = '';
   }
 
-  const TITLES = { dashboard:'Dashboard Overview', requests:'Pending Approvals', students:'Students (छात्र)', teachers:'Teachers & Salary', attendance:'Attendance (उपस्थिति)', fees:'Fees Record (Monthly)', tests:'Tests & Answer Copies', settings:'Settings' };
+  const TITLES = { dashboard:'Dashboard Overview', requests:'Pending Approvals', students:'Students (छात्र)', teachers:'Teachers & Salary', attendance:'Attendance (उपस्थिति)', fees:'Fees Record (Monthly)', expenses:'Expenses & Bachat (खर्च)', tests:'Tests & Answer Copies', settings:'Settings' };
   function switchNav(tab, btn) {
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
@@ -937,6 +989,58 @@
     document.getElementById('tchSumTotal').innerText = '₹' + totalSal.toLocaleString('en-IN');
     document.getElementById('tchSumPaid').innerText = '₹' + totalPaid.toLocaleString('en-IN');
     document.getElementById('tchSumPending').innerText = '₹' + Math.max(0, totalSal - totalPaid).toLocaleString('en-IN');
+  }
+
+  // EXPENSES (MONTHLY KHARCH)
+  async function addExpense() {
+    const title = document.getElementById('expTitle').value.trim();
+    const category = document.getElementById('expCategory').value;
+    const amount = Number(document.getElementById('expAmount').value);
+    const date = document.getElementById('expDate').value || today;
+    const month = document.getElementById('expViewMonth').value;
+    if (!title || !amount || amount <= 0) return alert('Kharch ka naam aur sahi Amount (₹) daalein.');
+    const docId = 'exp-' + Date.now();
+    await db.collection('expenses').doc(docId).set({
+      id: docId, title, category, amount, date, month, createdAt: Date.now()
+    });
+    document.getElementById('expTitle').value = '';
+    document.getElementById('expAmount').value = '';
+  }
+  async function deleteExpense(id) {
+    if (confirm('Is kharch entry ko delete karein?')) await db.collection('expenses').doc(id).delete();
+  }
+  function renderExpenses() {
+    const selMonth = document.getElementById('expViewMonth').value;
+    let feesIn = 0;
+    students.forEach(s => {
+      getFeeHistory(s).filter(h => h.month === selMonth).forEach(h => { feesIn += Number(h.amount) || 0; });
+    });
+    let salOut = 0;
+    teachers.forEach(t => {
+      getPayHistory(t).filter(h => h.month === selMonth).forEach(h => { salOut += Number(h.amount) || 0; });
+    });
+    const monthExp = expenses.filter(x => x.month === selMonth);
+    const otherOut = monthExp.reduce((sum, x) => sum + (Number(x.amount) || 0), 0);
+    const totalOut = otherOut + salOut;
+    const net = feesIn - totalOut;
+
+    document.getElementById('expIncFees').innerText = '₹' + feesIn.toLocaleString('en-IN');
+    document.getElementById('expTotalOut').innerText = '₹' + totalOut.toLocaleString('en-IN');
+    document.getElementById('expOutBreak').innerText = `Other: ₹${otherOut.toLocaleString('en-IN')} • Salary: ₹${salOut.toLocaleString('en-IN')}`;
+    const netEl = document.getElementById('expNetProfit');
+    netEl.innerText = '₹' + net.toLocaleString('en-IN');
+    netEl.style.color = net >= 0 ? '#16a34a' : '#ef4444';
+
+    document.getElementById('expensesList').innerHTML = monthExp.map(x => `
+      <div class="item-box">
+        <div class="item-top">
+          <div>
+            <strong>${x.title}</strong> <span class="badge badge-gray">${x.category || 'Other'}</span>
+            <div class="meta">Date: ${fmtDate(x.date)} • Amount: <b style="color:#ef4444;">₹${Number(x.amount).toLocaleString('en-IN')}</b></div>
+          </div>
+          <button class="btn-sm btn-outline-red" onclick="deleteExpense('${x.id}')">Delete</button>
+        </div>
+      </div>`).join('') || `<p class="meta">${selMonth} mein abhi koi kharch record nahi hai.</p>`;
   }
 
   // STUDENTS
